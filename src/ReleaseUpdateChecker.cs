@@ -13,7 +13,8 @@ namespace BrushViewer
 {
     internal sealed class ReleaseUpdate
     {
-        internal const string Repository = "https://github.com/fxde84/Brush-Viewer";
+        internal const string Project = "fxde84/FX-Brush-Viewer";
+        internal const string Repository = "https://github.com/" + Project;
         internal const string FileName = "FX-Brush-Viewer.exe";
 
         public ReleaseUpdate(string tag, int comparison, string digest)
@@ -39,7 +40,7 @@ namespace BrushViewer
 
     internal sealed class ReleaseUpdateChecker
     {
-        private const string LatestReleaseApi = "https://api.github.com/repos/fxde84/Brush-Viewer/releases/latest";
+        private const string LatestReleaseApi = "https://api.github.com/repos/" + ReleaseUpdate.Project + "/releases/latest";
         private static readonly Lazy<HttpClient> GitHubClient = new Lazy<HttpClient>(CreateClient);
         private static readonly Regex VersionTag = new Regex(
             @"\A[vV]?(?<core>(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))" +

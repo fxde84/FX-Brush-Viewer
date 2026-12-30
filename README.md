@@ -8,7 +8,7 @@ Open brushes from Photoshop, Clip Studio Paint, Krita, Procreate and GIMP on Win
 
 [What’s new in v0.14.0 and how to upgrade](docs/v0.14.0.md#english)
 
-**[Download FX Brush Viewer for Windows](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/Brush-Viewer/releases)
+**[Download FX Brush Viewer for Windows](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/FX-Brush-Viewer/releases)
 
 The portable app runs on Windows 10 and 11 with .NET Framework 4.8. Double-click `FX-Brush-Viewer.exe` to start. For the English interface, click the language button at the top and choose **English**. The app remembers your choice.
 
@@ -18,7 +18,7 @@ In v0.5.1 and v0.6.0, **Open download** in the startup notice opens the page for
 
 ### Version and updates from v0.7.0
 
-**Upgrading to v0.14.0.** From v0.7.0 you can install the update in the app once it is available on GitHub. For earlier versions, close the app, back up your EXE and replace it with the [latest Windows download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Check the version on the [releases page](https://github.com/fxde84/Brush-Viewer/releases) before switching.
+**Updating after the repository rename.** Versions through v0.14.0 use the old address and may miss updates. Check [all releases](https://github.com/fxde84/FX-Brush-Viewer/releases). When a newer version is available, save your pack, close the app, back up your EXE and replace it with the [Windows download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe).
 
 The **About** button at the bottom right shows the running version. Click it to open **About FX Brush Viewer** and see the latest stable release, version history, GitHub links and MIT license. The history and license work offline. **Check for updates** repeats the GitHub request and reports connection failures.
 
