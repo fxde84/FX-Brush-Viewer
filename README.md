@@ -6,7 +6,7 @@ Open brushes from Photoshop, Clip Studio Paint, Krita, Procreate and GIMP on Win
 
 ## Download
 
-[What’s new in v0.14.0 and how to upgrade](docs/v0.14.0.md#english)
+[What’s new in v0.15.0 and how to upgrade](docs/v0.15.0.md#english)
 
 **[Download FX Brush Viewer for Windows](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/FX-Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 and v0.6.0, **Open download** in the startup notice opens the page for
 
 ### Version and updates from v0.7.0
 
-**Updating after the repository rename.** Versions through v0.14.0 use the old address and may miss updates. Check [all releases](https://github.com/fxde84/FX-Brush-Viewer/releases). When a newer version is available, save your pack, close the app, back up your EXE and replace it with the [Windows download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe).
+**Upgrade to v0.15.0 manually once.** Versions through v0.14.0 use the old GitHub address and may miss the update. Check [All releases](https://github.com/fxde84/FX-Brush-Viewer/releases) for v0.15.0 or later. Save your pack, close FX, back up your EXE and replace it with the [Windows download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Restart FX and check the version under **About**. Update checks use the new address from v0.15.0 onwards.
 
 The **About** button at the bottom right shows the running version. Click it to open **About FX Brush Viewer** and see the latest stable release, version history, GitHub links and MIT license. The history and license work offline. **Check for updates** repeats the GitHub request and reports connection failures.
 
@@ -30,13 +30,13 @@ The folder must be writable. If there is no verifiable EXE or replacement fails,
 
 ![About FX Brush Viewer with the running version, update check and version history](docs/screenshots/ueber.png)
 
-*Example with a simulated update response for v0.14.0. The latest stable version depends on the most recent GitHub release.*
+*Example with a simulated update response for v0.15.0. The latest stable version depends on the most recent GitHub release.*
 
 <a id="atelier-oberfläche"></a>
 
 ## Atelier interface
 
-Both gallery views show the same nine brush tips in FX Brush Viewer v0.14.0. The light theme example uses German names and the dark theme example uses English names.
+Both gallery views show the same nine brush tips in FX Brush Viewer v0.15.0. The light theme example uses German names and the dark theme example uses English names.
 
 <a id="hell"></a>
 
@@ -97,13 +97,15 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 The FX stroke preview continues to use its own settings. [ABR tests, limitations and migration](docs/abr-format-check.md)
 
-### Save Krita brushes as ABR 6.2 (experimental development feature)
+### Save Krita brushes as ABR 6.2 (experimental from v0.15.0)
 
 1. Open one or more KPP or bundle files. Filter **Brush presets** by name or source, select a Krita card and click **Convert to Photoshop…**.
 2. Check the desired presets. The preview shows the actual main mask. Review spacing, size, angle and losses. Confirm the limitations for your selection.
 3. Save your selection to a new `.abr` file. The originals stay unchanged.
 
 Supported tips include single-channel GBR masks and opaque grayscale PNGs at 8 bits. Pressure, scattering, textures and masking brushes are omitted. **Import and painting in Photoshop remain unverified.** [Verification and limits](docs/abr-export.en.md)
+
+![Experimental ABR export showing the main mask, approximate angle and omitted settings](docs/screenshots/abr-export-en.png)
 
 ### Convert Photoshop presets to Krita (v0.9.0 and later)
 

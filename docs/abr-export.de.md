@@ -2,7 +2,7 @@
 
 [English](abr-export.en.md) · **Deutsch** · [Handbuch](../README.de.md)
 
-**Experimentell im Entwicklungsstand.** FX und ein unabhängiger Leser konnten die erzeugten Dateien lesen. Die praktische Abnahme in Photoshop steht aus. Die Funktion ist in v0.14.0 noch nicht enthalten.
+**Experimentell ab v0.15.0.** FX und ein unabhängiger Leser konnten die erzeugten Dateien lesen. Import, Neustart und Zeichnen in Photoshop sowie der direkte Vergleich mit Originalabdrücken stehen aus.
 
 ## Was ankommt
 

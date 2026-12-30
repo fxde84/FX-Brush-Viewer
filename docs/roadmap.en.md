@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**30 December 2026** · [Latest download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [v0.14.0 notes](v0.14.0.md#english)
+**30 December 2026** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.15.0 notes](v0.15.0.md#english)
 
 **Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. For **3.3a and 3.3a.1**, raster tips and computed shapes were tested locally in Krita on Windows. The numbers identify development steps. Releases are planned separately.
 
@@ -26,7 +26,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.3a.4 · Dual brushes | [Implemented and tested locally](krita-export.en.md) | 142 masking brushes, including 84 with a texture. Seven modes tested, with a fallback for linear height. One high-scatter case produces mostly blank strokes. Photoshop comparison and physical pen test pending. |
 | 3.3a.5 · Final verification | [Technical checks complete, hands-on checks pending](krita-export.en.md) | Automated dialog import and restart with 292 presets. Five tests per control brush across 75 presets in two runs. Manual import, physical pen and Photoshop comparison pending. |
 | 3.3b · Krita → Photoshop | In progress | Verify modern ABR output in stages. Import and painting tests in Photoshop are pending. |
-| 3.3b.1 · Raster tips and basic presets | [Implemented and tested locally](abr-export.en.md) | ABR 6.2 with names, masks, spacing, size and angle. Two readers confirmed 44 presets with 35 masks and 190 return conversions with 88 masks. Painting behavior remains unverified. |
+| 3.3b.1 · Raster tips and basic presets | [Experimental, tested locally](abr-export.en.md) | ABR 6.2 with names, masks, spacing, size and angle. Two readers confirmed 44 presets with 35 masks and 190 return conversions with 88 masks. Painting behavior remains unverified. |
 | 4 · Windows Explorer | Planned | Provide a separate, optional preview extension for `.abr` and `.brushset`. The portable EXE continues to work without the extension. |
 | 5 · Visual library | Planned | Add a cached thumbnail grid, history, combined filters and saved searches. Select results across files to tag, compare and add to a pack together. |
 | 6 · Stroke comparison and pen tablets | Planned | Compare more than two tips along the same saved path. Replay pen pressure consistently and retain mouse controls. |

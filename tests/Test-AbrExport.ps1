@@ -154,7 +154,7 @@ function Test-AbrDialog($lang,$theme) {
             Invoke-AbrClick $w.FindName('All')
             $saveButton = $w.FindName('Save')
             $word = if ($lang -eq 'de') { 'Experimentell' } else { 'Experimental' }
-            Assert-AbrExport (!$saveButton.IsEnabled -and $w.FindName('Notice').Text -match $word) 'localized warning'
+            Assert-AbrExport (!$saveButton.IsEnabled -and $w.Title -cmatch $word -and $w.FindName('Notice').Text -cmatch $word) 'localized warning'
             Invoke-AbrClick $w.FindName('Accept')
             Assert-AbrExport ($saveButton.IsEnabled -and $w.FindName('Losses').ToolTip -match 'Textur') 'losses and confirmation'
             if ($ScreenshotFolder) {
