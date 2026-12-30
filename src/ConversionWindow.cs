@@ -13,14 +13,14 @@ namespace BrushViewer
     internal sealed class ConversionWindow
     {
         private readonly Window window;
-        private readonly KritaPlan[] plans;
+        private readonly ConversionPlan[] plans;
         private readonly ListBox rows;
         private readonly CheckBox accept;
         private readonly RadioButton single;
         private CancellationTokenSource writing;
         private readonly Action<string> status;
 
-        internal ConversionWindow(Window owner, KritaPlan[] plans, int initial, Action<string> status)
+        internal ConversionWindow(Window owner, ConversionPlan[] plans, int initial, Action<string> status)
         {
             this.plans = plans;
             this.status = status;
@@ -35,6 +35,16 @@ namespace BrushViewer
             rows = Get<ListBox>("Rows");
             accept = Get<CheckBox>("Accept");
             single = Get<RadioButton>("Single");
+            toPhotoshop = plans is AbrPlan[];
+            if (toPhotoshop)
+            {
+                window.Resources["ConvertTitle"] = AppText.Get("AbrTitle");
+                window.Resources["ConvertScope"] = AppText.Get("AbrScope");
+                window.Resources["ConvertPick"] = AppText.Get("AbrPick");
+                Get<TextBlock>("SourceLabel").Text = "Krita";
+                Get<TextBlock>("TargetLabel").Text = "Photoshop";
+                single.Visibility = Get<RadioButton>("Bundle").Visibility = Visibility.Collapsed;
+            }
             var first = plans[Math.Max(0, initial)];
             first.Include = initial >= 0 && first.Available;
             single.IsChecked = true;
@@ -43,8 +53,9 @@ namespace BrushViewer
             mask.Click += delegate
             {
                 int index = rows.SelectedIndex;
-                if (index < 0 || !plans[index].CanMask) return;
-                plans[index] = plans[index].WithMask(mask.IsChecked == true);
+                var original = index < 0 ? null : plans[index] as KritaPlan;
+                if (original == null || !original.CanMask) return;
+                plans[index] = original.WithMask(mask.IsChecked == true);
                 rows.Items.Refresh();
                 rows.SelectedIndex = index;
                 rows.ScrollIntoView(plans[index]);
@@ -52,9 +63,10 @@ namespace BrushViewer
             };
             rows.SelectionChanged += delegate
             {
-                var current = rows.SelectedItem as KritaPlan;
-                mask.Visibility = current != null && current.CanMask ? Visibility.Visible : Visibility.Collapsed;
-                mask.IsChecked = current != null && current.Second != null;
+                var current = rows.SelectedItem as ConversionPlan;
+                var krita = current as KritaPlan;
+                mask.Visibility = krita != null && krita.CanMask ? Visibility.Visible : Visibility.Collapsed;
+                mask.IsChecked = krita != null && krita.Second != null;
                 UpdateNotice();
                 Get<ItemsControl>("Details").ItemsSource = current == null ? null : current.Fields;
                 Get<ScrollViewer>("Scroll").ScrollToTop();
@@ -65,7 +77,7 @@ namespace BrushViewer
             {
                 var box = e.OriginalSource as CheckBox;
                 if (box == null) return;
-                var plan = (KritaPlan)box.DataContext;
+                var plan = (ConversionPlan)box.DataContext;
                 plan.Include = box.IsChecked == true;
                 rows.SelectedItem = plan;
                 Update();
@@ -74,7 +86,7 @@ namespace BrushViewer
             Get<Button>("None").Click += delegate { SelectAll(false); };
             accept.Click += delegate
             {
-                var current = rows.SelectedItem as KritaPlan;
+                var current = rows.SelectedItem as ConversionPlan;
                 if (accept.IsChecked == true && (current == null || !current.Include || !current.Limited))
                 {
                     var partial = plans.First(p => p.Include && p.Limited);
@@ -105,18 +117,19 @@ namespace BrushViewer
         }
 
         private bool largeSelection;
+        private readonly bool toPhotoshop;
 
         private void UpdateNotice()
         {
             Get<TextBlock>("Notice").Text = (largeSelection ? AppText.Get("ConvertTooBig") + " " : "") +
-                AppText.Get(Get<CheckBox>("UseMask").IsChecked == true ? "ConvertMaskNotice" : "ConvertNotice");
+                AppText.Get(toPhotoshop ? "AbrNotice" : Get<CheckBox>("UseMask").IsChecked == true ? "ConvertMaskNotice" : "ConvertNotice");
         }
 
         private void Update(bool changed = true)
         {
             var selected = plans.Where(p => p.Include).ToArray();
             int limited = selected.Count(p => p.Limited);
-            bool large = selected.Length == 1 && selected[0].EmbeddedBytes > KritaExport.MaxEmbedded;
+            bool large = !toPhotoshop && selected.Length == 1 && ((KritaPlan)selected[0]).EmbeddedBytes > KritaExport.MaxEmbedded;
             single.IsEnabled = selected.Length == 1 && !large;
             if (!single.IsEnabled) Get<RadioButton>("Bundle").IsChecked = true;
             largeSelection = large;
@@ -141,10 +154,10 @@ namespace BrushViewer
         {
             bool bundle = single.IsChecked != true;
             var selected = plans.Where(p => p.Include).ToArray();
-            string extension = bundle ? ".bundle" : ".kpp";
+            string extension = toPhotoshop ? ".abr" : bundle ? ".bundle" : ".kpp";
             var target = new SaveFileDialog {
-                Title = AppText.Get("ConvertTitle"), FileName = (bundle ? "FX Brushes" : BrushImages.SafeName(selected[0].Name)) + extension,
-                DefaultExt = extension, AddExtension = true, Filter = "Krita|*" + extension, OverwritePrompt = true
+                Title = window.Title, FileName = (selected.Length > 1 || (!toPhotoshop && bundle) ? "FX Brushes" : BrushImages.SafeName(selected[0].Name)) + extension,
+                DefaultExt = extension, AddExtension = true, Filter = (toPhotoshop ? "Photoshop|*" : "Krita|*") + extension, OverwritePrompt = true
             };
             target.FileOk += delegate(object sender, System.ComponentModel.CancelEventArgs e)
             {
@@ -157,10 +170,17 @@ namespace BrushViewer
             bool overwrite = File.Exists(path);
             writing = new CancellationTokenSource();
             Get<DockPanel>("Options").IsEnabled = accept.IsEnabled = Get<Button>("Save").IsEnabled = false;
-            Get<TextBlock>("Summary").Text = AppText.Get("ConvertWorking");
+            var summary = Get<TextBlock>("Summary");
+            summary.Text = toPhotoshop ? AppText.Get("AbrWorking", 0, selected.Length) : AppText.Get("ConvertWorking");
             try
             {
-                await Task.Run(() => KritaExport.Save(selected, path, bundle, overwrite, writing.Token));
+                if (toPhotoshop)
+                {
+                    var progress = new Progress<int>(n => summary.Text = AppText.Get("AbrWorking", n, selected.Length));
+                    await Task.Run(() => AbrExport.Save(selected.Cast<AbrPlan>().ToArray(), path, overwrite, writing.Token, progress));
+                }
+                else
+                    await Task.Run(() => KritaExport.Save(selected.Cast<KritaPlan>().ToArray(), path, bundle, overwrite, writing.Token));
                 string done = AppText.Get("ConvertDone", selected.Length, selected.Count(p => p.Limited));
                 status(done + " · " + path);
                 MessageBox.Show(window, done + Environment.NewLine + path, Program.AppName);

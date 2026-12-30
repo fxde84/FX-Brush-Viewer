@@ -97,6 +97,14 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 The FX stroke preview continues to use its own settings. [ABR tests, limitations and migration](docs/abr-format-check.md)
 
+### Save Krita brushes as ABR 6.2 (experimental development feature)
+
+1. Open one or more KPP or bundle files. Filter **Brush presets** by name or source, select a Krita card and click **Convert to Photoshop…**.
+2. Check the desired presets. The preview shows the actual main mask. Review spacing, size, angle and losses. Confirm the limitations for your selection.
+3. Save your selection to a new `.abr` file. The originals stay unchanged.
+
+Supported tips include single-channel GBR masks and opaque grayscale PNGs at 8 bits. Pressure, scattering, textures and masking brushes are omitted. **Import and painting in Photoshop remain unverified.** [Verification and limits](docs/abr-export.en.md)
+
 ### Convert Photoshop presets to Krita (v0.9.0 and later)
 
 Check your version in **About**. Raster tips are supported from v0.9.0 and computed round and elliptical tips from v0.10.0. Upgrading from v0.9.0 keeps the same library format.
@@ -213,6 +221,7 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procre
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Krita.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-KritaExport.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-AbrExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1

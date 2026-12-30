@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -19,6 +20,9 @@ namespace BrushViewer
     internal sealed class KritaBrush : PresetCard<KritaResource>
     {
         internal string File, Hash, Member, Engine, Problem;
+        internal double? Interval, Radians, Scale;
+        internal bool? AutoSpacing;
+        internal bool GeneratedName, Pressure, Scatter, Masking;
         public override string SourcePath { get { return File; } }
         public override string Source { get { return Member == null ? base.Source : base.Source + " · " + Member; } }
         internal override string Fingerprint { get { return Hash; } }
@@ -43,7 +47,7 @@ namespace BrushViewer
     internal sealed class KritaResource : PresetResource
     {
         internal bool Texture, Mask, Generated;
-        internal string File, Problem;
+        internal string File, Problem, MaskError;
         internal int Index;
         internal override string ResourceRole { get { return (Mask ? "mask/" : "") + (Texture ? "texture" : "tip"); } }
         internal override string ReferenceId { get { return File; } }
@@ -162,7 +166,8 @@ namespace BrushViewer
             var preset = KritaPreset.Read(data);
             var brush = Card(path, member);
             string name = preset.GetAttribute("name");
-            if (!String.IsNullOrWhiteSpace(name)) brush.Name = name;
+            brush.GeneratedName = String.IsNullOrWhiteSpace(name);
+            if (!brush.GeneratedName) brush.Name = name;
             brush.Engine = preset.GetAttribute("paintopid");
             if (member != null && !bundle.Listed(member))
             {
@@ -190,8 +195,12 @@ namespace BrushViewer
             }
             CheckCapacity();
             library.Presets.Add(brush);
+            brush.Pressure = Enabled(fields, "PressureSize") || Enabled(fields, "PressureOpacity") ||
+                Enabled(fields, "PressureFlow") || Enabled(fields, "PressureRotation");
+            brush.Scatter = Enabled(fields, "PressureScatter");
+            brush.Masking = Enabled(fields, "MaskingBrush/Enabled");
             ReadPart(brush, preset, fields, false);
-            if (Enabled(fields, "MaskingBrush/Enabled")) ReadPart(brush, preset, fields, true);
+            if (brush.Masking) ReadPart(brush, preset, fields, true);
             foreach (var r in brush.Resources)
                 if (r.Problem != null) library.Warnings.Add(brush.Name + " · " + r.Label + " · " + r.Detail);
         }
@@ -208,6 +217,13 @@ namespace BrushViewer
             return value == "1" || String.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static double? Numeric(XmlElement element, string name)
+        {
+            double value;
+            return Double.TryParse(element.GetAttribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out value)
+                && !Double.IsNaN(value) && !Double.IsInfinity(value) ? (double?)value : null;
+        }
+
         private void ReadPart(KritaBrush brush, XmlElement preset, Dictionary<string, string> fields, bool mask)
         {
             string prefix = mask ? "MaskingBrush/Preset/" : "";
@@ -219,6 +235,15 @@ namespace BrushViewer
                 {
                     var definition = KritaPreset.Xml(description);
                     if (definition.Name != "Brush") throw KritaPreset.Invalid();
+                    if (!mask)
+                    {
+                        brush.Interval = Numeric(definition, "spacing");
+                        brush.Scale = Numeric(definition, "scale");
+                        brush.Radians = Numeric(definition, "angle");
+                        string auto = definition.GetAttribute("useAutoSpacing");
+                        if (auto == "0" || auto == "false") brush.AutoSpacing = false;
+                        if (auto == "1" || auto == "true") brush.AutoSpacing = true;
+                    }
                     tip.Generated = definition.GetAttribute("type") == "auto_brush";
                     if (!tip.Generated)
                         Resolve(brush, preset, tip, definition.GetAttribute("filename"), definition.GetAttribute("md5sum"), "");
@@ -329,11 +354,18 @@ namespace BrushViewer
                 {
                     case ".png":
                         KritaPreset.CheckPng(data, false);
-                        tips.Add(BrushPng.ReadTip(input, name, budget, true));
+                        var png = BrushPng.ReadTip(input, name, budget, true);
+                        if (!reference.Texture && !reference.Mask)
+                            reference.MaskError = data[24] == 8 ? CheckGray(png.Bgra) : "AbrDepth";
+                        tips.Add(png);
                         break;
                     case ".gbr":
                         if (reference.Texture) throw KritaPreset.Invalid();
-                        tips.Add(GimpBrushes.ReadTip(input, name, ref budget));
+                        var gbr = GimpBrushes.ReadTip(input, name, ref budget);
+                        reference.MaskError = gbr.Bgra != null ? "AbrColor" :
+                            KritaPreset.Number(data, 16) != 1 ? "AbrDepth" :
+                            Array.Exists(gbr.Alpha, value => value != 0) ? null : "AbrBlank";
+                        tips.Add(gbr);
                         if (input.Position != input.Length) throw KritaPreset.Invalid();
                         break;
                     case ".gih":
@@ -349,6 +381,18 @@ namespace BrushViewer
                 }
             }
             return tips;
+        }
+
+        private static string CheckGray(byte[] bgra)
+        {
+            bool visible = false;
+            for (int i = 0; i < bgra.Length; i += 4)
+            {
+                if (bgra[i] != bgra[i + 1] || bgra[i] != bgra[i + 2] || bgra[i + 3] != 255)
+                    return "AbrColor";
+                if (bgra[i] != 255) visible = true;
+            }
+            return visible ? null : "AbrBlank";
         }
 
         private static BrushTip ReadPattern(byte[] data, long budget)

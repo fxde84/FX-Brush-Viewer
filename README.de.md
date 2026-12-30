@@ -89,6 +89,14 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 
 Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte ABR-Dateien, Grenzen und Migration](docs/abr-formatpruefung.md)
 
+### Krita-Pinsel als ABR 6.2 speichern (experimenteller Entwicklungsstand)
+
+1. Öffne eine oder mehrere KPP- oder Bundle-Dateien. Filtere unter **Pinselvorgaben** nach Name oder Quelle, wähle eine Krita-Karte und klicke auf **Nach Photoshop…**.
+2. Markiere die gewünschten Vorgaben. Die Vorschau zeigt die tatsächliche Hauptmaske. Prüfe Abstand, Größe, Winkel und die angezeigten Verluste. Bestätige die Einschränkungen für deine Auswahl.
+3. Speichere die Auswahl in einer neuen `.abr`-Datei. Die Originale bleiben unverändert.
+
+Unterstützt werden einkanalige GBR-Masken und deckende Graustufen-PNGs mit 8 Bit. Druck, Streuung, Texturen und Maskenpinsel entfallen. **Import und Zeichnen in Photoshop sind ungeprüft.** [Prüfergebnisse und Grenzen](docs/abr-export.de.md)
+
 ### Photoshop-Vorgaben nach Krita übertragen (ab v0.9.0)
 
 Unter **Über** siehst du deine Version. Ab v0.9.0 kannst du Rasterspitzen übertragen, ab v0.10.0 auch berechnete runde und elliptische Spitzen. Das Bibliotheksformat bleibt beim Wechsel von v0.9.0 gleich.
@@ -199,6 +207,7 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procre
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Krita.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-KritaExport.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-AbrExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1
