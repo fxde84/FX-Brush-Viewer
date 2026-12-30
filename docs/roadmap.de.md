@@ -4,7 +4,7 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 15. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.14.0](v0.14.0.md#deutsch)
+**Stand vom 30. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.14.0](v0.14.0.md#deutsch)
 
 **3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Für **3.3a und 3.3a.1** wurden Rasterspitzen und berechnete Formen in Krita unter Windows lokal geprüft. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
@@ -25,7 +25,8 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | 3.3a.3 · Texturen | [Umgesetzt und lokal geprüft](krita-export.de.md) | 118 Musterverweise aufgelöst. Vorschau, PNG-Export und Texturwirkung in Krita geprüft. Direkter Photoshop-Vergleich offen. |
 | 3.3a.4 · Doppelpinsel | [Umgesetzt und lokal geprüft](krita-export.de.md) | 142 Maskenpinsel, davon 84 mit Textur. Sieben Modi geprüft, lineare Höhe mit Ersatz. Ein Streuungsfall mit fast leeren Strichen. Photoshop-Vergleich und physischer Stift offen. |
 | 3.3a.5 · Gesamtabnahme | [Technisch geprüft, Praxisabnahme offen](krita-export.de.md) | Automatisierter Dialogimport und Neustart mit 292 Vorgaben. 75 Kontrollpinsel mit je fünf Proben in zwei Läufen. Manueller Import, physischer Stift und Photoshop-Vergleich offen. |
-| 3.3b · Krita → Photoshop | Geplant | Nach der Erweiterung von 3.3a die moderne ABR-Ausgabe und die Gegenrichtung untersuchen. |
+| 3.3b · Krita → Photoshop | In Arbeit | Moderne ABR-Ausgabe schrittweise prüfen. Import und Zeichenprobe in Photoshop stehen aus. |
+| 3.3b.1 · Rasterspitzen und Grundvorgaben | [Umgesetzt und lokal geprüft](abr-export.de.md) | ABR 6.2 mit Namen, Masken, Abstand, Größe und Winkel. Zwei Leser bestätigten 44 Vorgaben mit 35 Masken und 190 Rückkonvertierungen mit 88 Masken. Malverhalten ungeprüft. |
 | 4 · Windows-Explorer | Geplant | Separate, optional aktivierbare Vorschau für `.abr` und `.brushset`. Die portable EXE funktioniert weiterhin ohne Erweiterung. |
 | 5 · Visuelle Bibliothek | Geplant | Vorschauraster mit Cache, Verlauf, kombinierbaren Filtern und gespeicherten Suchen. Mehrere Treffer aus verschiedenen Dateien gemeinsam verschlagworten, vergleichen und ins Pack übernehmen. |
 | 6 · Strichvergleich und Grafiktablett | Geplant | Mehr als zwei Spitzen mit demselben gespeicherten Strich vergleichen. Druckdaten eines Stifts reproduzierbar anwenden und die Bedienung mit der Maus erhalten. |

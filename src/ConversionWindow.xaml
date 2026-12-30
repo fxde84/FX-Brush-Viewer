@@ -92,8 +92,8 @@
           <Grid DockPanel.Dock="Top" Margin="10,0,28,8">
             <Grid.ColumnDefinitions><ColumnDefinition Width="26*"/><ColumnDefinition Width="24*"/><ColumnDefinition Width="26*"/><ColumnDefinition Width="24*"/></Grid.ColumnDefinitions>
             <TextBlock Text="{DynamicResource ConvertProperty}" FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="1" Text="Photoshop" FontWeight="SemiBold"/>
-            <TextBlock Grid.Column="2" Text="Krita" FontWeight="SemiBold"/>
+            <TextBlock x:Name="SourceLabel" Grid.Column="1" Text="Photoshop" FontWeight="SemiBold"/>
+            <TextBlock x:Name="TargetLabel" Grid.Column="2" Text="Krita" FontWeight="SemiBold"/>
             <TextBlock Grid.Column="3" Text="{DynamicResource ConvertStatus}" FontWeight="SemiBold"/>
           </Grid>
           <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Visible" Background="{DynamicResource Card}">

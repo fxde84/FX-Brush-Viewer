@@ -1,0 +1,47 @@
+// Optional independent check. Install ag-psd in dist/independent, outside the app.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { createHash } = require('node:crypto');
+const { readAbr } = require('../dist/independent/node_modules/ag-psd');
+const [file, reference] = process.argv.slice(2);
+const data = fs.readFileSync(file);
+assert.equal(data.readUInt32BE(), 0x00060002);
+// Also check the channel lengths skipped by the two pixel readers.
+assert.equal(data.toString('ascii', 4, 12), '8BIMsamp');
+const end = 16 + data.readUInt32BE(12);
+let pos = 16;
+while (pos < end) {
+    const size = data.readUInt32BE(pos);
+    const start = pos + 5 + data[pos + 4];
+    const pixels = data.readUInt32BE(start + 272) * data.readUInt32BE(start + 276);
+    assert.equal(data.readUInt32BE(start + 4), 3);
+    assert.equal(data.readUInt32BE(start + 8), pixels + 279);
+    assert.equal(data.readUInt32BE(start + 256), pixels + 23);
+    assert.deepEqual(data.subarray(start + 12, start + 28), data.subarray(start + 264, start + 280));
+    assert.equal(start + 283 + pixels + 8, pos + 4 + size);
+    pos += 4 + Math.ceil(size / 4) * 4;
+}
+assert.equal(pos, end);
+assert.equal(data.toString('ascii', end, end + 8), '8BIMdesc');
+assert.equal(end + 12 + Math.ceil(data.readUInt32BE(end + 8) / 4) * 4, data.length);
+const { brushes, samples } = readAbr(data, { throwForMissingFeatures: true });
+const expected = JSON.parse(fs.readFileSync(reference, 'utf8'));
+assert.equal(brushes.length, expected.length);
+const byId = new Map(samples.map(s => [s.id, s]));
+assert.equal(byId.size, samples.length);
+assert.equal(new Set(brushes.map(b => b.shape.sampledData)).size, samples.length);
+for (const [i, brush] of brushes.entries()) {
+    const row = expected[i];
+    const shape = brush.shape;
+    assert.equal(brush.name, row.name);
+    assert.equal(shape.type, 'sampled');
+    assert.equal(shape.spacingOn, true);
+    assert.ok(Math.abs(shape.spacing * 100 - row.spacing) < 0.01);
+    assert.ok(Math.abs(brush.spacing - shape.spacing) < 1e-8);
+    assert.ok(Math.abs(shape.angle - row.angle) < 0.1);
+    assert.ok(Math.abs(shape.size - row.size) < 0.001);
+    const sample = byId.get(shape.sampledData);
+    assert.deepEqual(sample.bounds, { x: 0, y: 0, w: row.width, h: row.height });
+    assert.equal(createHash('sha256').update(sample.alpha).digest('hex'), row.digest);
+}
+console.log('OK ag-psd', brushes.length, 'presets,', samples.length, 'samples');

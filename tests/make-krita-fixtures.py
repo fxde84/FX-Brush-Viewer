@@ -17,8 +17,8 @@ def png(pixels, annotation=b""):
             + chunk(b"IDAT", zlib.compress(b"\0" + pixels)) + chunk(b"IEND", b""))
 
 
-def preset(name, filename, kind=b"zTXt", extra="", embedded=b""):
-    brush = f'<Brush type="png_brush" filename="{filename}"/>'
+def preset(name, filename, kind=b"zTXt", extra="", embedded=b"", definition=None):
+    brush = definition or f'<Brush type="png_brush" filename="{filename}"/>'
     if embedded:
         extra += (f'<resources><resource filename="{filename}" type="brushes" '
                   f'md5sum="{hashof(embedded)}"><![CDATA[{base64.b64encode(embedded).decode()}]]>'
@@ -74,5 +74,53 @@ def generate():
             archive.writestr(zipfile.ZipInfo(path), data, zipfile.ZIP_DEFLATED)
 
 
+def export_cases():
+    # Same opacity bytes from PNG and GBR, plus a second geometry and an odd length.
+    gray = png(bytes(v for g in (255, 254, 105, 0) for v in (g, g, g, 255)))
+
+    def gbr(width, height, data):
+        return struct.pack(">5I4sI", 30, 2, width, height, 1, b"GIMP", 98) + b"x\0" + data
+
+    def brush(name, path, spacing=".01", angle="0", scale="1", auto="0", **kw):
+        kind = "png" if path.endswith(".png") else "gbr"
+        definition = (f'<Brush type="{kind}_brush" filename="{path}" BrushVersion="2" '
+                      f'spacing="{spacing}" angle="{angle}" scale="{scale}" useAutoSpacing="{auto}"/>')
+        return preset(name, path, b"iTXt", definition=definition, **kw)
+
+    alpha = bytes((0, 1, 150, 255))
+    Path(__file__).with_name("raster.kpp").write_bytes(
+        brush("Öl &amp; 墨 🖌", "tip.gbr", embedded=gbr(4, 1, alpha)))
+    extra = ''.join(f'<param name="{key}">true</param>' for key in
+                    ["PressureSize", "PressureScatter", "MaskingBrush/Enabled", "Texture/Pattern/Enabled"])
+    entries = {
+        "paintoppresets/a.kpp": brush("Twin", "gray.png", ".5", "1.5707963267948966", "2", extra=extra),
+        "paintoppresets/b.kpp": brush("Twin", "gray.png", ".6", "-0.7853981633974483"),
+        "paintoppresets/c.kpp": brush("Square", "square.gbr", auto="1"),
+        "paintoppresets/d.kpp": brush("Odd", "odd.gbr", "NaN", "Infinity", "-1"),
+        "paintoppresets/e.kpp": brush("Blank", "blank.gbr"),
+        "paintoppresets/f.kpp": brush("Limit", "wide.gbr"),
+        "paintoppresets/g.kpp": brush("Oversize", "over.gbr"),
+        "paintoppresets/h.kpp": brush("Alpha", "alpha.png"),
+        "paintoppresets/i.kpp": preset("Generated", "", definition='<Brush type="auto_brush"/>'),
+        "paintoppresets/j.kpp": brush("Pipe", "anim.gih"),
+        "brushes/gray.png": gray,
+        "brushes/alpha.png": png(bytes((0, 0, 0, 127))),
+        "brushes/square.gbr": gbr(2, 2, alpha),
+        "brushes/odd.gbr": gbr(3, 1, alpha[1:]),
+        "brushes/blank.gbr": gbr(1, 1, b"\0"),
+        "brushes/wide.gbr": gbr(2500, 1, b"\xff" * 2500),
+        "brushes/over.gbr": gbr(2501, 1, b"\xff" * 2501),
+        "brushes/anim.gih": b"animation\n2\n" + gbr(4, 1, alpha) * 2,
+    }
+    manifest = ['<m:manifest xmlns:m="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">']
+    for path, data in entries.items():
+        manifest.append(f'<m:file-entry m:full-path="{path}" m:md5sum="{hashof(data)}"/>')
+    entries["META-INF/manifest.xml"] = ("".join(manifest) + "</m:manifest>").encode()
+    with zipfile.ZipFile(Path(__file__).with_name("raster.bundle"), "w") as archive:
+        for path, data in reversed(list(entries.items())):
+            archive.writestr(zipfile.ZipInfo(path), data, zipfile.ZIP_DEFLATED)
+
+
 if __name__ == "__main__":
     generate()
+    export_cases()

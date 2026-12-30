@@ -32,9 +32,28 @@ namespace BrushViewer
         internal bool BothAxes, Flip, X, Y;
     }
 
-    // One plan per preset, even when several presets point at the same sample.
-    internal sealed class KritaPlan
+    internal abstract class ConversionPlan
     {
+        internal readonly List<ConversionField> Fields = new List<ConversionField>();
+        public string Name { get; internal set; }
+        public abstract string File { get; }
+        public bool Available { get { return !Fields.Any(f => f.Result == Transfer.Blocked); } }
+        public bool Limited { get { return Fields.Any(f => f.Result != Transfer.Kept); } }
+        public string State { get { return AppText.Get(!Available ? "ConvertBlocked" : Limited ? "ConvertLimited" : "ConvertKept"); } }
+        public bool Include { get; set; }
+        public abstract System.Windows.Media.Imaging.BitmapSource Image { get; }
+
+        protected void Add(string key, string from, string to, Transfer result)
+        {
+            Fields.Add(new ConversionField(AppText.Get(key), from, to, result));
+        }
+    }
+
+    // One plan per preset, even when several presets point at the same sample.
+    internal sealed class KritaPlan : ConversionPlan
+    {
+        public override string File { get { return Brush.Source; } }
+        public override System.Windows.Media.Imaging.BitmapSource Image { get { return Brush.Preview; } }
         internal readonly AbrBrush Brush;
         internal readonly BrushTip Mask;
         internal readonly double Spacing, Diameter, Angle, Ratio, Fade;
@@ -79,15 +98,6 @@ namespace BrushViewer
             BrushSetting value;
             return settings.TryGetValue(key, out value) ? value.Value / 100 : 0;
         }
-
-        internal readonly List<ConversionField> Fields = new List<ConversionField>();
-        public string Name { get; private set; }
-        public string File { get { return Brush.Source; } }
-        public bool Available { get { return !Fields.Any(f => f.Result == Transfer.Blocked); } }
-        public bool Limited { get { return Fields.Any(f => f.Result != Transfer.Kept); } }
-        public string State { get { return AppText.Get(!Available ? "ConvertBlocked" : Limited ? "ConvertLimited" : "ConvertKept"); } }
-        public bool Include { get; set; }
-        public System.Windows.Media.Imaging.BitmapSource Image { get { return Brush.Preview; } }
 
         internal static KritaPlan[] Create(IEnumerable<AbrBrush> brushes)
         {
@@ -345,11 +355,6 @@ namespace BrushViewer
                 Add(s.Key, s.Display, target, Transfer.Approximate);
             }
             return mask;
-        }
-
-        private void Add(string key, string from, string to, Transfer result)
-        {
-            Fields.Add(new ConversionField(AppText.Get(key), from, to, result));
         }
     }
 }

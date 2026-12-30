@@ -57,10 +57,18 @@ namespace BrushViewer
                 UpdateConversion();
                 if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
             };
+            cards.SelectionChanged += delegate { UpdateConversion(); };
             Get<Button>("Convert").Click += delegate
             {
                 try
                 {
+                    if (cards.SelectedItem is KritaBrush)
+                    {
+                        var sources = cards.Items.OfType<KritaBrush>().ToArray();
+                        new ConversionWindow(owner, AbrPlan.Create(sources),
+                            Array.IndexOf(sources, cards.SelectedItem as KritaBrush), status).Show();
+                        return;
+                    }
                     var visible = cards.Items.OfType<AbrBrush>().ToArray();
                     if (visible.Length == 0) return;
                     new ConversionWindow(owner, KritaPlan.Create(visible),
@@ -81,7 +89,10 @@ namespace BrushViewer
 
         private void UpdateConversion()
         {
-            Get<Button>("Convert").Visibility = cards.Items.OfType<AbrBrush>().Any() ? Visibility.Visible : Visibility.Collapsed;
+            var button = Get<Button>("Convert");
+            bool abr = cards.SelectedItem is KritaBrush;
+            button.SetResourceReference(Button.ContentProperty, abr ? "ConvertPhotoshop" : "ConvertKrita");
+            button.Visibility = abr || cards.SelectedItem is AbrBrush ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private T Get<T>(string id) where T : class { return (T)view.FindName(id); }
