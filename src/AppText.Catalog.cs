@@ -8,7 +8,7 @@ namespace BrushViewer
         private static readonly Dictionary<string, string[]> Catalog = new Dictionary<string, string[]>
         {
             { "ConvertPhotoshop", new[] { "Nach Photoshop…", "Convert to Photoshop…" } },
-            { "AbrTitle", new[] { "Krita → Photoshop · ABR 6.2", "Krita → Photoshop · ABR 6.2" } },
+            { "AbrTitle", new[] { "Krita → Photoshop · ABR 6.2 · Experimentell", "Krita → Photoshop · ABR 6.2 · Experimental" } },
             { "AbrScope", new[] { "Nur sichtbare Krita-Vorgaben · Häkchen bestimmen die Auswahl", "Visible Krita presets only · Check the presets to export" } },
             { "AbrNotice", new[] { "Experimentell · Import in Photoshop ungeprüft. Die Vorschau zeigt die exportierte Hauptmaske. Malverhalten und Druckkurven entfallen.", "Experimental · Import in Photoshop is unverified. Preview shows the exported main mask. Paint behavior and pressure curves are omitted." } },
             { "AbrPick", new[] { "Krita-Vorgaben auswählen", "Select Krita presets" } },
@@ -229,6 +229,7 @@ namespace BrushViewer
             { "UpdateTimeout", new[] { "Der Download wurde unterbrochen.", "The download was interrupted." } },
             { "RestoreBackup", new[] { "Die vorherige EXE liegt unter „{0}“. Stelle sie von dort wieder her.", "Restore the previous EXE from “{0}”." } },
             { "AboutBrowserFailed", new[] { "Die GitHub-Seite konnte nicht geöffnet werden.", "Could not open GitHub." } },
+            { "Changes0150", new[] { "Experimenteller ABR-Export für Krita-Rasterspitzen. Der Import in Photoshop ist ungeprüft. Die Update-Suche verwendet die neue GitHub-Adresse.", "Experimental ABR export for Krita raster tips. Import into Photoshop is unverified. Update checks use the new GitHub address." } },
             { "Changes0140", new[] { "Übertrage Photoshop-Doppelpinsel mit Textur nach Krita. Du kannst die zweite Spitze als Maske für jeden Pinsel einzeln abschalten.", "Transfer Photoshop dual brushes with textures to Krita. You can turn off the second tip as a mask for each brush." } },
             { "Changes0130", new[] { "Sieh dir eingebettete Photoshop-Texturen an, speichere sie als PNG oder übertrage sie mit dem Pinsel nach Krita.", "Preview embedded Photoshop textures, save them as PNG files or transfer them to Krita with your brush." } },
             { "Changes0120", new[] { "Beim Export nach Krita nähert FX Größen- und Winkelvariation, Streuung und Stiftdruck mit Mindestwerten für Größe und Deckkraft an.", "When exporting to Krita, FX approximates size and angle jitter, scatter and pen pressure with minimum size and opacity." } },

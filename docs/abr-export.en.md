@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](abr-export.de.md) · [User guide](../README.md)
 
-**Experimental development feature.** FX and an independent reader opened the generated files. Hands-on testing in Photoshop is pending. The feature is unavailable in v0.14.0.
+**Experimental from v0.15.0.** FX and an independent reader opened the generated files. Import, restart and painting tests in Photoshop and direct comparison with original brush impressions are pending.
 
 ## What transfers
 

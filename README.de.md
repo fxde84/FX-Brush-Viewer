@@ -6,7 +6,7 @@
 
 ## Download
 
-[Neu in v0.14.0 und Hinweise zum Umstieg](docs/v0.14.0.md#deutsch)
+[Neu in v0.15.0 und Hinweise zum Umstieg](docs/v0.15.0.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/FX-Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Update nach der Umbenennung des Repositorys.** Versionen bis einschließlich v0.14.0 verwenden die alte Adresse und können Updates übersehen. Prüfe [alle Releases](https://github.com/fxde84/FX-Brush-Viewer/releases). Sobald eine neuere Version verfügbar ist, speichere dein Pack, schließe die App, sichere die bisherige EXE und ersetze sie durch den [Windows-Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe).
+**Einmal manuell auf v0.15.0 umsteigen.** Versionen bis einschließlich v0.14.0 verwenden die alte GitHub-Adresse und können das Update übersehen. Prüfe unter [Alle Releases](https://github.com/fxde84/FX-Brush-Viewer/releases), ob v0.15.0 oder neuer verfügbar ist. Speichere dein Pack, schließe FX, sichere die bisherige EXE und ersetze sie durch den [Windows-Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe nach dem Start die Version unter **Über**. Ab v0.15.0 nutzt die Update-Suche die neue Adresse.
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
@@ -30,11 +30,11 @@ Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert de
 
 ![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
 
-*Beispiel mit simulierter Update-Antwort für v0.14.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
+*Beispiel mit simulierter Update-Antwort für v0.15.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.14.0.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.15.0.
 
 ### Hell
 
@@ -89,13 +89,15 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 
 Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte ABR-Dateien, Grenzen und Migration](docs/abr-formatpruefung.md)
 
-### Krita-Pinsel als ABR 6.2 speichern (experimenteller Entwicklungsstand)
+### Krita-Pinsel als ABR 6.2 speichern (experimentell ab v0.15.0)
 
 1. Öffne eine oder mehrere KPP- oder Bundle-Dateien. Filtere unter **Pinselvorgaben** nach Name oder Quelle, wähle eine Krita-Karte und klicke auf **Nach Photoshop…**.
 2. Markiere die gewünschten Vorgaben. Die Vorschau zeigt die tatsächliche Hauptmaske. Prüfe Abstand, Größe, Winkel und die angezeigten Verluste. Bestätige die Einschränkungen für deine Auswahl.
 3. Speichere die Auswahl in einer neuen `.abr`-Datei. Die Originale bleiben unverändert.
 
 Unterstützt werden einkanalige GBR-Masken und deckende Graustufen-PNGs mit 8 Bit. Druck, Streuung, Texturen und Maskenpinsel entfallen. **Import und Zeichnen in Photoshop sind ungeprüft.** [Prüfergebnisse und Grenzen](docs/abr-export.de.md)
+
+![Experimenteller ABR-Export mit Vorschau der Hauptmaske, angenähertem Winkel und ausgelassenen Einstellungen](docs/screenshots/abr-export-de.png)
 
 ### Photoshop-Vorgaben nach Krita übertragen (ab v0.9.0)
 

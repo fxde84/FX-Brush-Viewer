@@ -31,6 +31,10 @@
       "en": "Save a Photoshop preset as a Krita preset (.kpp) or several presets as a bundle (.bundle). FX supports raster tips and computed round and elliptical tips."
     },
     {
+      "de": "Exportiere geeignete Rasterspitzen aus Krita als benannte ABR-6.2-Vorgaben. Der Export ist experimentell. Import und Zeichnen in Photoshop sind ungeprüft.",
+      "en": "Export supported Krita raster tips as named ABR 6.2 presets. This export is experimental. Import and painting in Photoshop are unverified."
+    },
+    {
       "de": "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
       "en": "Add folders to your library and find your favorites again after a restart using your own tags."
     },
@@ -91,6 +95,10 @@
     {
       "de": "Öffne in FX Brush Viewer eine moderne ABR-Datei unter „Pinselvorgaben“. Wähle eine Photoshop-Vorgabe und anschließend „Nach Krita…“. Markiere die gewünschten Vorgaben und prüfe vor dem Speichern die Einschränkungen. Speichere einen einzelnen Pinsel als KPP-Datei oder mehrere Pinsel als Krita-Bundle.",
       "en": "In FX Brush Viewer, open a modern ABR file under “Brush presets”. Select a Photoshop preset and choose “Convert to Krita…”. Select the presets you want to export and review the conversion limitations before saving. Save an individual preset as a KPP file or multiple presets as a Krita bundle."
+    },
+    {
+      "de": "Öffne eine KPP-Datei oder ein Krita-Bundle und wähle unter „Pinselvorgaben“ eine Krita-Vorgabe. Klicke auf „Nach Photoshop…“. Prüfe und bestätige die Einschränkungen, bevor du eine neue ABR-Datei speicherst.",
+      "en": "Open a KPP file or Krita bundle and select a Krita preset under “Brush presets”. Choose “Convert to Photoshop…”. Review and accept the limitations before saving a new ABR file."
     }
   ],
   "voraussetzungen": [
@@ -122,6 +130,16 @@
       "antwort": {
         "de": "Ab v0.8.0 kannst du einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven öffnen. FX zeigt die Vorschau separat. Verfügbare Rasterspitzen und Texturen kannst du als PNG exportieren.",
         "en": "Starting with v0.8.0, you can open individual KPP presets and brushes from BUNDLE archives. FX displays a separate preview. You can export available raster brush tips and textures as PNG files."
+      }
+    },
+    {
+      "frage": {
+        "de": "Was übernimmt der experimentelle ABR-Export aus Krita?",
+        "en": "What does the experimental ABR export from Krita preserve?"
+      },
+      "antwort": {
+        "de": "FX speichert Namen, unterstützte 8-Bit-Hauptmasken und feste Abstände im unterstützten Bereich. Größe und Winkel sind angenähert. Stiftdruck, Streuung, Texturen und Maskenpinsel entfallen. Ein direkter Vergleich in Photoshop steht aus.",
+        "en": "FX saves names, supported 8-bit main masks and fixed spacing within the supported range. Size and angle are approximate. Pressure, scattering, textures and masking brushes are omitted. Direct comparison in Photoshop is pending."
       }
     },
     {
@@ -170,8 +188,8 @@
         "en": "How do I update FX Brush Viewer?"
       },
       "antwort": {
-        "de": "Ab v0.7.0 kannst du unten rechts unter „Über“ nach Updates suchen und sie installieren. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie einmal von Hand durch den neuen Download.",
-        "en": "Starting with v0.7.0, you can check for updates and install them by clicking \"About\" in the lower-right corner. For older versions, close the app, save the current EXE file, and manually replace it with the new download."
+        "de": "Bis einschließlich v0.14.0 kann die Update-Suche durch die alte GitHub-Adresse neue Versionen übersehen. Speichere dein Pack, schließe FX und sichere die bisherige EXE. Ersetze sie einmal von Hand durch den Download ab v0.15.0. Danach kannst du unter „Über“ nach Updates suchen.",
+        "en": "Versions through v0.14.0 may miss updates because they use the old GitHub address. Save your pack, close FX and back up your EXE. Replace it manually with the download for v0.15.0 or later. You can then check for updates under “About”."
       }
     },
     {
@@ -220,6 +238,14 @@
       "alt": {
         "de": "Photoshop-Vorgaben mit gemeinsam genutzter Maske und den Einstellungen für Abstand, Durchmesser und Winkel.",
         "en": "Photoshop presets with a shared mask and settings for spacing, diameter, and angle."
+      }
+    },
+    {
+      "datei": "docs/screenshots/abr-export-de.png",
+      "datei_en": "docs/screenshots/abr-export-en.png",
+      "alt": {
+        "de": "Experimenteller ABR-Export aus Krita mit vier Rasterspitzen, Vorschau und Hinweisen zu ausgelassenen Einstellungen.",
+        "en": "Experimental ABR export from Krita with four raster tips, a preview and details of omitted settings."
       }
     },
     {
