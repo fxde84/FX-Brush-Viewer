@@ -152,9 +152,9 @@ function Test-About {
             Invoke-Click $check
             Wait-Until { $check.IsEnabled -and $handler.Calls -eq 2 } 'manual version check'
             Invoke-Click $dialog.FindName('Repository')
-            Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq 'https://github.com/fxde84/Brush-Viewer') 'repository link'
+            Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq 'https://github.com/fxde84/FX-Brush-Viewer') 'repository link'
             Invoke-Click $dialog.FindName('Releases')
-            Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq 'https://github.com/fxde84/Brush-Viewer/releases') 'history link'
+            Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq 'https://github.com/fxde84/FX-Brush-Viewer/releases') 'history link'
         }
         catch { $script:dialogError = $_ }
         finally { $dialog.Close() }
@@ -197,7 +197,7 @@ function Test-Startup([string] $name, [string] $runningVersion, [string] $langua
         Wait-Until { $handler.Calls -eq 1 } "$name starting the background request"
         Assert-StartupUsable
         Assert-Test ($handler.RequestMethod -eq 'GET' -and
-            $handler.RequestUri.AbsoluteUri -ceq 'https://api.github.com/repos/fxde84/Brush-Viewer/releases/latest') 'official GitHub releases endpoint'
+            $handler.RequestUri.AbsoluteUri -ceq 'https://api.github.com/repos/fxde84/FX-Brush-Viewer/releases/latest') 'official GitHub releases endpoint'
 
         & $reply $handler
         Wait-Until { $null -eq $pending.GetValue($workbench) } "$name completing the background check"
@@ -217,7 +217,7 @@ function Test-Startup([string] $name, [string] $runningVersion, [string] $langua
             }
             else {
                 Invoke-Click $open
-                Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq "https://github.com/fxde84/Brush-Viewer/releases/tag/v$expectedVersion") 'Download opens the official page for exactly the reported release'
+                Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq "https://github.com/fxde84/FX-Brush-Viewer/releases/tag/v$expectedVersion") 'Download opens the official page for exactly the reported release'
             }
         }
         else { Assert-StartupUsable }
@@ -289,6 +289,7 @@ try {
         $handler.Reply(200, '{"tag_name":"v0.5.10","draft":false,"prerelease":false,"assets":[{"name":"FX-Brush-Viewer.exe","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}]}')
     } '0.5.10'
     Test-Startup 'older release' '0.5.11' 'en' $stableRelease
+    Test-Startup 'unexpected API redirect' '0.14.0' 'en' { param($handler) $handler.Reply(301, '{"tag_name":"v9.8.7"}') }
     Test-Startup 'offline' '0.5.9' 'de' { param($handler) $handler.GoOffline() }
     Test-Startup 'request timeout' '0.5.9' 'en' {}
     Test-Startup 'GitHub error' '0.5.9' 'en' { param($handler) $handler.Reply(503, '{"message":"Unavailable"}') }

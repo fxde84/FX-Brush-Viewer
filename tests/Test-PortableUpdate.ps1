@@ -106,7 +106,7 @@ try {
     $image = Start-Process -FilePath $path -WorkingDirectory $folder.FullName -PassThru -WindowStyle Hidden
     Wait-Marker $ready
     $release = [Activator]::CreateInstance($releaseType,@('v9.8.7',1,"sha256:$expected"))
-    Assert-Update ($release.Download.AbsoluteUri -ceq 'https://github.com/fxde84/Brush-Viewer/releases/download/v9.8.7/FX-Brush-Viewer.exe') 'pinned release path'
+    Assert-Update ($release.Download.AbsoluteUri -ceq 'https://github.com/fxde84/FX-Brush-Viewer/releases/download/v9.8.7/FX-Brush-Viewer.exe') 'pinned release path'
     Test-Download 'https://release-assets.githubusercontent.com/asset' $data 2 $true
     Test-Download 'https://release-assets.githubusercontent.com/asset' ([byte[]]@(1,2,3)) 2 $false
     Test-Download 'http://release-assets.githubusercontent.com/asset' $data 1 $false

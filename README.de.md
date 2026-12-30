@@ -8,7 +8,7 @@
 
 [Neu in v0.14.0 und Hinweise zum Umstieg](docs/v0.14.0.md#deutsch)
 
-**[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
+**[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/FX-Brush-Viewer/releases)
 
 Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Lade sie herunter und starte sie per Doppelklick.
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Umstieg auf v0.14.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
+**Update nach der Umbenennung des Repositorys.** Versionen bis einschließlich v0.14.0 verwenden die alte Adresse und können Updates übersehen. Prüfe [alle Releases](https://github.com/fxde84/FX-Brush-Viewer/releases). Sobald eine neuere Version verfügbar ist, speichere dein Pack, schließe die App, sichere die bisherige EXE und ersetze sie durch den [Windows-Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe).
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
