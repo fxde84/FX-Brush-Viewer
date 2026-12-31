@@ -17,13 +17,13 @@ def png(pixels, annotation=b""):
             + chunk(b"IDAT", zlib.compress(b"\0" + pixels)) + chunk(b"IEND", b""))
 
 
-def preset(name, filename, kind=b"zTXt", extra="", embedded=b"", definition=None):
+def preset(name, filename, kind=b"zTXt", extra="", embedded=b"", definition=None, engine="paintbrush"):
     brush = definition or f'<Brush type="png_brush" filename="{filename}"/>'
     if embedded:
         extra += (f'<resources><resource filename="{filename}" type="brushes" '
                   f'md5sum="{hashof(embedded)}"><![CDATA[{base64.b64encode(embedded).decode()}]]>'
                   '</resource></resources>')
-    xml = (f'<Preset name="{name}" paintopid="paintbrush">'
+    xml = (f'<Preset name="{name}" paintopid="{engine}">'
            f'<param name="brush_definition"><![CDATA[{brush}]]></param>{extra}</Preset>').encode()
     if kind == b"zTXt":
         xml = b"\0" + zlib.compress(xml)
@@ -112,15 +112,55 @@ def export_cases():
         "brushes/over.gbr": gbr(2501, 1, b"\xff" * 2501),
         "brushes/anim.gih": b"animation\n2\n" + gbr(4, 1, alpha) * 2,
     }
+    write_export_bundle("raster.bundle", entries)
+
+
+def write_export_bundle(filename, entries):
     manifest = ['<m:manifest xmlns:m="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">']
     for path, data in entries.items():
         manifest.append(f'<m:file-entry m:full-path="{path}" m:md5sum="{hashof(data)}"/>')
     entries["META-INF/manifest.xml"] = ("".join(manifest) + "</m:manifest>").encode()
-    with zipfile.ZipFile(Path(__file__).with_name("raster.bundle"), "w") as archive:
+    with zipfile.ZipFile(Path(__file__).with_name(filename), "w") as archive:
         for path, data in reversed(list(entries.items())):
             archive.writestr(zipfile.ZipInfo(path), data, zipfile.ZIP_DEFLATED)
+
+
+def computed_cases():
+    shape = ('<MaskGenerator type="circle" id="default" spikes="2" diameter="64" '
+             'ratio="0.5" hfade="0.4" vfade="0.4" antialiasEdges="1"/>')
+    brush = ('<Brush type="auto_brush" BrushVersion="2" angle="0.5235987755982988" '
+             'density="1" randomness="0" spacing="0.15" useAutoSpacing="0">' + shape + '</Brush>')
+    extra = '<param name="PressureSize">true</param><param name="Texture/Pattern/Enabled">true</param>'
+    Path(__file__).with_name("ellipse.kpp").write_bytes(preset("Geometry", "", definition=brush, extra=extra))
+    entries = {}
+    cases = [
+        ("Geometry", brush.replace('ratio="0.5"', 'ratio="1"').replace("0.4", "1").replace('useAutoSpacing="0"', 'useAutoSpacing="1"')),
+        ("Soft", brush.replace("0.4", "0").replace("0.5235987755982988", "5.759586531581287")),
+        ("Thin", brush.replace('ratio="0.5"', 'ratio="0.01"').replace('"64"', '"2500"').replace('angle="0.5235987755982988"', 'angle="0"')),
+        ("Small", brush.replace('"64"', '"1"').replace(' useAutoSpacing="0"', '')),
+        ("Rectangle", brush.replace("circle", "rect")),
+        ("Curve", brush.replace("default", "soft")),
+        ("Gaussian", brush.replace("default", "gauss")),
+        ("Star", brush.replace('spikes="2"', 'spikes="9"')),
+        ("Noise", brush.replace('density="1"', 'density="0.5"')),
+        ("Random", brush.replace('randomness="0"', 'randomness="1"')),
+        ("Unequal", brush.replace('vfade="0.4"', 'vfade="0.3"')),
+        ("Infinite", brush.replace('"64"', '"Infinity"')),
+        ("Not a number", brush.replace("0.5235987755982988", "NaN")),
+        ("Oversize", brush.replace('"64"', '"2501"')),
+        ("Invalid fade", brush.replace("0.4", "-1")),
+        ("Missing", brush.replace(' ratio="0.5"', '')),
+        ("Ambiguous", brush.replace(shape, shape * 2)),
+        ("Wrong engine", brush),
+        ("Wrong version", brush.replace('BrushVersion="2"', 'BrushVersion="1"')),
+    ]
+    for i, (name, definition) in enumerate(cases):
+        engine = "colorsmudge" if name == "Wrong engine" else "paintbrush"
+        entries[f"paintoppresets/shape-{i:02}.kpp"] = preset(name, "", definition=definition, engine=engine)
+    write_export_bundle("forms.bundle", entries)
 
 
 if __name__ == "__main__":
     generate()
     export_cases()
+    computed_cases()

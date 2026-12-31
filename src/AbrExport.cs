@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace BrushViewer
 {
-    // ABR 6.2: uncompressed 8-bit samples and a flat list of sampled brush presets.
+    // ABR 6.2: only sampled presets reference the uncompressed 8-bit masks.
     internal sealed class AbrExport
     {
         private readonly Stream output;
@@ -54,10 +54,13 @@ namespace BrushViewer
                 for (int i = 0; i < plans.Length; i++)
                 {
                     token.ThrowIfCancellationRequested();
-                    var mask = plans[i].Mask();
-                    string id = SampleId(mask, sha);
-                    if (samples.Add(id)) WriteSample(mask, id, token);
-                    ids[i] = id;
+                    if (!plans[i].Computed)
+                    {
+                        var mask = plans[i].Mask();
+                        string id = SampleId(mask, sha);
+                        if (samples.Add(id)) WriteSample(mask, id, token);
+                        ids[i] = id;
+                    }
                     if (progress != null && (i % 16 == 0 || i + 1 == plans.Length)) progress.Report(i + 1);
                 }
             }
@@ -140,16 +143,31 @@ namespace BrushViewer
             Measure("Spcn", "#Prc", plan.Spacing);
             Key("Brsh");
             Ascii("Objc");
-            Descriptor("sampledBrush", 7);
-            Text("Nm  ", plan.Name);
-            Text("sampledData", id);
+            if (plan.Computed)
+            {
+                Descriptor("computedBrush", 8);
+                Measure("Hrdn", "#Prc", plan.Hardness);
+                Flag("flipX", false);
+                Flag("flipY", false);
+            }
+            else
+            {
+                Descriptor("sampledBrush", 7);
+                Text("Nm  ", plan.Name);
+                Text("sampledData", id);
+            }
             Measure("Dmtr", "#Pxl", plan.Diameter);
             Measure("Angl", "#Ang", plan.Angle);
-            Measure("Rndn", "#Prc", 100);
+            Measure("Rndn", "#Prc", plan.Roundness);
             Measure("Spcn", "#Prc", plan.Spacing);
-            Key("Intr");
+            Flag("Intr", true);
+        }
+
+        private void Flag(string key, bool value)
+        {
+            Key(key);
             Ascii("bool");
-            output.WriteByte(1);
+            output.WriteByte((byte)(value ? 1 : 0));
         }
 
         private long Begin(string name)

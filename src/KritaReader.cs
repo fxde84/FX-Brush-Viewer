@@ -44,9 +44,18 @@ namespace BrushViewer
         }
     }
 
+    // Only the main auto brush is a candidate for conversion. Never use the KPP thumbnail.
+    internal sealed class KritaAutoTip
+    {
+        internal double? Diameter, Ratio, HorizontalFade, VerticalFade, Density, Randomness, Spikes;
+        internal bool StandardCircle;
+        internal bool? Antialias;
+    }
+
     internal sealed class KritaResource : PresetResource
     {
         internal bool Texture, Mask, Generated;
+        internal KritaAutoTip AutoTip;
         internal string File, Problem, MaskError;
         internal int Index;
         internal override string ResourceRole { get { return (Mask ? "mask/" : "") + (Texture ? "texture" : "tip"); } }
@@ -224,6 +233,30 @@ namespace BrushViewer
                 && !Double.IsNaN(value) && !Double.IsInfinity(value) ? (double?)value : null;
         }
 
+        private static bool? BooleanAttribute(XmlElement element, string name)
+        {
+            string value = element.GetAttribute(name);
+            if (value == "1" || value == "true") return true;
+            if (value == "0" || value == "false") return false;
+            return null;
+        }
+
+        private static KritaAutoTip ReadAutoTip(XmlElement definition)
+        {
+            var shapes = definition.SelectNodes("MaskGenerator");
+            if (shapes.Count != 1 || definition.GetAttribute("BrushVersion") != "2") return null;
+            var shape = (XmlElement)shapes[0];
+            return new KritaAutoTip
+            {
+                StandardCircle = shape.GetAttribute("type") == "circle" && shape.GetAttribute("id") == "default",
+                Diameter = Numeric(shape, "diameter"), Ratio = Numeric(shape, "ratio"),
+                HorizontalFade = Numeric(shape, "hfade"), VerticalFade = Numeric(shape, "vfade"),
+                Density = Numeric(definition, "density"), Randomness = Numeric(definition, "randomness"),
+                Spikes = Numeric(shape, "spikes"),
+                Antialias = BooleanAttribute(shape, "antialiasEdges")
+            };
+        }
+
         private void ReadPart(KritaBrush brush, XmlElement preset, Dictionary<string, string> fields, bool mask)
         {
             string prefix = mask ? "MaskingBrush/Preset/" : "";
@@ -240,11 +273,10 @@ namespace BrushViewer
                         brush.Interval = Numeric(definition, "spacing");
                         brush.Scale = Numeric(definition, "scale");
                         brush.Radians = Numeric(definition, "angle");
-                        string auto = definition.GetAttribute("useAutoSpacing");
-                        if (auto == "0" || auto == "false") brush.AutoSpacing = false;
-                        if (auto == "1" || auto == "true") brush.AutoSpacing = true;
+                        brush.AutoSpacing = BooleanAttribute(definition, "useAutoSpacing");
                     }
                     tip.Generated = definition.GetAttribute("type") == "auto_brush";
+                    if (tip.Generated && !mask) tip.AutoTip = ReadAutoTip(definition);
                     if (!tip.Generated)
                         Resolve(brush, preset, tip, definition.GetAttribute("filename"), definition.GetAttribute("md5sum"), "");
                 }

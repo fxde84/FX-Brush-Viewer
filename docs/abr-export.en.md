@@ -4,20 +4,30 @@
 
 **Experimental from v0.15.0.** FX and an independent reader opened the generated files. Import, restart and painting tests in Photoshop and direct comparison with original brush impressions are pending.
 
+## Computed tips in the development build
+
+Raster export is available from v0.15.0. The development build also supports standard round and elliptical tips from Krita’s Pixel Brush Engine. **Convert to Photoshop…** lets you select both kinds together. For computed tips, FX shows a **simulation**. In the example, an axis ratio of 0.5 becomes 50% roundness. A fade of 0.4 maps to approximately 40% hardness.
+
+![Simulated elliptical tip with 50% roundness and approximate hardness](screenshots/abr-form-en.png)
+
+FX reads the main tip from the pixel brush’s `brush_definition` (`paintbrush`, `auto_brush`, `BrushVersion="2"`). It requires exactly one `circle` generator (`MaskGenerator` with `id="default"` and `spikes="2"`), full density and zero randomness. The diameter (1 to 2,500 px), axis ratio (0.01 to 1), angle and matching horizontal and vertical fade values (0 to 1) must be valid. Rectangles, stars, Gaussian profiles, custom curves and computed tips from other engines remain blocked.
+
+Each shape is stored as a `computedBrush` with diameter, roundness, hardness, angle and spacing. Files containing only computed shapes have an empty `samp` section. Anti-aliasing is omitted. Matching hardness values do not guarantee matching edges in Photoshop.
+
 ## What transfers
 
-Each preset gets a separate entry in `desc`. Its main tip references an uncompressed 8-bit mask in `samp` by ID. Identical masks with matching dimensions share a single image block. Presets keep their order, Unicode names and individual settings. FX shows a file name as a fallback for a missing name. Names longer than 4,095 UTF-16 code units are blocked.
+Each preset gets a separate entry in `desc`. A raster tip references an uncompressed 8-bit mask in `samp` by ID. Identical masks with matching dimensions share a single image block. Presets keep their order, Unicode names and individual settings. FX shows a file name as a fallback for a missing name. Names longer than 4,095 UTF-16 code units are blocked.
 
 | Source | Output |
 | --- | --- |
 | Single-channel 8-bit GBR | Unchanged opacity values |
 | Opaque 8-bit PNG with equal RGB channels | Opacity = 255 − gray value. White becomes transparent. |
 | Fixed spacing from 0.01 to 10 | Factor × 100 as a percentage. Automatic or unclear spacing gets a visible 25% fallback. |
-| Size | Longest edge × scale, approximate. Missing scale or a result outside 1 to 2,500 px uses the original edge length. |
-| Angle | Radians converted to degrees between −180° and 180°. Rotation direction is unverified. Missing values use 0°. |
+| Raster tip size | Longest edge × scale, approximate. Missing scale or a result outside 1 to 2,500 px uses the original edge length. |
+| Angle | Radians converted to degrees between −180° and 180°. Rotation direction is unverified. Raster tips default to 0° if the angle is missing. |
 | Engine, pressure, scatter, masking brushes and textures | Omitted. A smudge brush, for instance, only provides its simplified main tip. |
 
-Computed shapes, GIH sequences, SVG, color, PNG transparency, empty masks and unresolved or ambiguous main tips are blocked. FX never substitutes a KPP thumbnail or a pattern for a tip. It uses only embedded data or resources resolved inside the bundle.
+GIH sequences, SVG, color, PNG transparency, empty masks and unresolved or ambiguous main tips are blocked. FX never substitutes a KPP thumbnail or a pattern for a tip. It uses only embedded data or resources resolved inside the bundle.
 
 This exporter limits each edge to 2,500 px and each ABR to 20,000 presets and 512 MiB. Mask pixels are never resized. Each distinct mask takes width × height bytes plus headers and preset data. FX checks sources using SHA-256, then writes one mask at a time to a temporary file in the destination folder. A confirmed replacement happens only after a successful write. The pack editor retains its ABR v2 export.
 
@@ -25,11 +35,21 @@ This exporter limits each edge to 2,500 px and each ABR to 20,000 presets and 51
 
 | Selection | Presets in ABR | Distinct masks |
 | --- | ---: | ---: |
-| Synthetic KPP and bundle | 6 of 11 | 4 |
-| [Ten Krita reference files](krita-format-check.md) | 44 of 261 | 35 |
-| [Collection previously converted from Photoshop to Krita](krita-export.en.md) | 190 of 217 | 88 |
+| Synthetic raster selection | 6 of 11 | 4 |
+| Synthetic shapes | 5 of 20 | 0 |
+| Mixed selection | 4 of 4 | 1 |
+| [Ten Krita reference files](krita-format-check.md) | 68 of 261 | 35 |
+| [Collection previously converted from Photoshop to Krita](krita-export.en.md) | 217 of 217 | 88 |
 
-FX and [ag-psd](https://github.com/Agamnentzar/ag-psd/blob/master/src/abr.ts) 34.4.2 read all three outputs. Names, order, dimensions and SHA-256 hashes of opacity values matched the selected sources. ag-psd confirmed the planned spacing, angle and size values. The synthetic case includes three presets sharing one mask at 1%, 50% and 60% spacing. The return trip checks the Krita data in the bundle. Settings lost during the initial conversion remain lost.
+FX and [ag-psd](https://github.com/Agamnentzar/ag-psd/blob/master/src/abr.ts) 34.4.2 read the outputs. Names, order, raster dimensions and SHA-256 hashes of opacity values matched the selected sources. ag-psd confirmed the planned spacing, angle and size values. The synthetic case includes three presets sharing one mask at 1%, 50% and 60% spacing. The return trip checks the Krita data in the bundle. Settings lost during the initial conversion remain lost.
+
+Of 140 computed main tips across the ten reference files, 24 met the criteria (21 circles and three ellipses). Eight use fixed spacing and 16 use the automatic spacing fallback. All 44 raster presets remain available. Raster-only exports of 6, 44 and 190 presets matched the v0.15.0 files byte for byte.
+
+A separate comparison of the 27 computed presets with the [six original ABR files](abr-format-check.md) confirmed names, order, diameter, roundness, hardness, angle and spacing. The largest numerical difference was below 0.00001. In the Krita bundle, 20 of these presets used a masking brush and 18 used a texture. Both features are omitted. The 217 entries establish coverage of basic presets.
+
+The [seven control shapes](krita-export.en.md) went through ABR → Krita bundle → ABR. At 50% stored roundness, earlier Krita dabs at 64 px had an axis ratio of about 0.494. The rotated ellipses measured ±30.03° for ±30° in the file. The measurements describe Krita. Painting behavior in Photoshop remains unverified.
+
+With `-Stress`, the test writes the same 2,500 px shape 20,000 times and reads the file back. The file took 5,500,064 bytes without image masks. This tests the output limit. Memory consumption when opening 20,000 distinct KPP files was not measured.
 
 After [building](../README.md#build-from-source), run [Test-AbrExport.ps1](../tests/Test-AbrExport.ps1) without extra dependencies. It also checks the dialog in both languages and themes, changed sources, cancellation, locked targets, repeat exports and the file size limit using an offset stream. [make-krita-fixtures.py](../tests/make-krita-fixtures.py) generates the fixtures.
 

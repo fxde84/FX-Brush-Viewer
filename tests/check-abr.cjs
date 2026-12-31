@@ -29,17 +29,25 @@ const expected = JSON.parse(fs.readFileSync(reference, 'utf8'));
 assert.equal(brushes.length, expected.length);
 const byId = new Map(samples.map(s => [s.id, s]));
 assert.equal(byId.size, samples.length);
-assert.equal(new Set(brushes.map(b => b.shape.sampledData)).size, samples.length);
+assert.equal(new Set(brushes.filter(b => b.shape.type === 'sampled').map(b => b.shape.sampledData)).size, samples.length);
 for (const [i, brush] of brushes.entries()) {
     const row = expected[i];
     const shape = brush.shape;
     assert.equal(brush.name, row.name);
-    assert.equal(shape.type, 'sampled');
+    assert.equal(shape.type, row.computed ? 'computed' : 'sampled');
     assert.equal(shape.spacingOn, true);
     assert.ok(Math.abs(shape.spacing * 100 - row.spacing) < 0.01);
     assert.ok(Math.abs(brush.spacing - shape.spacing) < 1e-8);
     assert.ok(Math.abs(shape.angle - row.angle) < 0.1);
     assert.ok(Math.abs(shape.size - row.size) < 0.001);
+    if (row.computed) {
+        assert.equal(shape.sampledData, undefined);
+        assert.equal(shape.flipX, false);
+        assert.equal(shape.flipY, false);
+        assert.ok(Math.abs(shape.roundness * 100 - row.roundness) < 0.01);
+        assert.ok(Math.abs(shape.hardness * 100 - row.hardness) < 0.01);
+        continue;
+    }
     const sample = byId.get(shape.sampledData);
     assert.deepEqual(sample.bounds, { x: 0, y: 0, w: row.width, h: row.height });
     assert.equal(createHash('sha256').update(sample.alpha).digest('hex'), row.digest);
