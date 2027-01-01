@@ -40,6 +40,28 @@ for (const [i, brush] of brushes.entries()) {
     assert.ok(Math.abs(brush.spacing - shape.spacing) < 1e-8);
     assert.ok(Math.abs(shape.angle - row.angle) < 0.1);
     assert.ok(Math.abs(shape.size - row.size) < 0.001);
+    const d = row.dynamics;
+    const percent = (actual, expected) => assert.ok(Math.abs(actual * 100 - expected) < 1e-5,
+        `preset ${i}: expected ${expected}%, got ${actual * 100}%`);
+    assert.equal(!!brush.shapeDynamics, d.size != null || d.random != null || d.angle != null);
+    assert.equal(!!brush.transfer, d.opacity != null);
+    assert.equal(brush.scatter, undefined);
+    if (brush.shapeDynamics) {
+        const s = brush.shapeDynamics;
+        assert.equal(s.sizeDynamics.control, d.size == null ? 'off' : 'pen pressure');
+        percent(s.minimumDiameter, d.size ?? 0);
+        percent(s.sizeDynamics.jitter, d.random ?? 0);
+        assert.equal(s.angleDynamics.control, 'off');
+        percent(s.angleDynamics.jitter, d.angle ?? 0);
+    }
+    if (brush.transfer) {
+        const t = brush.transfer;
+        assert.equal(t.opacityDynamics.control, 'pen pressure');
+        percent(t.opacityDynamics.minimum, d.opacity);
+        percent(t.opacityDynamics.jitter, 0);
+        assert.equal(t.flowDynamics.control, 'off');
+        percent(t.flowDynamics.jitter, 0);
+    }
     if (row.computed) {
         assert.equal(shape.sampledData, undefined);
         assert.equal(shape.flipX, false);

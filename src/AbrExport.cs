@@ -138,7 +138,13 @@ namespace BrushViewer
         private void WritePreset(AbrPlan plan, string id)
         {
             Ascii("Objc");
-            Descriptor("brushPreset", 3);
+            var brush = plan.Brush;
+            bool sizePressure = brush.Size.Control == KritaControl.Pressure;
+            bool sizeRandom = brush.Size.Control == KritaControl.Random;
+            bool angleRandom = brush.Rotation.Control == KritaControl.Random;
+            bool shape = sizePressure || sizeRandom || angleRandom;
+            bool opacity = brush.Opacity.Control == KritaControl.Pressure;
+            Descriptor("brushPreset", 3 + (shape ? 4 : 0) + (opacity ? 2 : 0));
             Text("Nm  ", plan.Name);
             Measure("Spcn", "#Prc", plan.Spacing);
             Key("Brsh");
@@ -161,6 +167,35 @@ namespace BrushViewer
             Measure("Rndn", "#Prc", plan.Roundness);
             Measure("Spcn", "#Prc", plan.Spacing);
             Flag("Intr", true);
+
+            // Dynamics belong to the preset, never to the shared mask or the tip descriptor.
+            if (shape)
+            {
+                Flag("useTipDynamics", true);
+                Measure("minimumDiameter", "#Prc", sizePressure ? brush.Size.Percent : 0);
+                Variation("szVr", sizePressure, sizeRandom ? brush.Size.Percent : 0, 0);
+                Variation("angleDynamics", false, angleRandom ? brush.Rotation.Percent : 0, 0);
+            }
+            if (opacity)
+            {
+                Flag("usePaintDynamics", true);
+                Variation("opVr", true, 0, brush.Opacity.Percent);
+            }
+        }
+
+        private void Variation(string key, bool pressure, double jitter, double minimum)
+        {
+            Key(key);
+            Ascii("Objc");
+            Descriptor("brVr", 4);
+            Key("bVTy");
+            Ascii("long");
+            Int(pressure ? 2 : 0);
+            Key("fStp");
+            Ascii("long");
+            Int(25); // Inactive fade steps, as in the reference presets.
+            Measure("jitter", "#Prc", jitter);
+            Measure("Mnm ", "#Prc", minimum);
         }
 
         private void Flag(string key, bool value)

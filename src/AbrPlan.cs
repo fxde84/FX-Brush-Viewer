@@ -100,12 +100,36 @@ namespace BrushViewer
                 Add("AbrAntialias", aa.HasValue ? AppText.Get(aa.Value ? "SettingOn" : "SettingOff") : "—",
                     "—", aa.HasValue ? Transfer.Omitted : Transfer.Unknown);
             }
-            Add("AbrEngine", String.IsNullOrEmpty(brush.Engine) ? "—" : brush.Engine, AppText.Get("ConvertPrimaryOnly"), Transfer.Omitted);
-            if (brush.Pressure) Omit("AbrSensors");
+            Add("AbrEngine", String.IsNullOrEmpty(brush.Engine) ? "—" : brush.Engine, "—", Transfer.Omitted);
+            Dynamics(brush.Size, "AbrSizeSensor", "AbrSizePressure", "AbrSizeJitter");
+            Dynamics(brush.Opacity, "AbrOpacitySensor", "AbrOpacityPressure", null);
+            Dynamics(brush.Rotation, "AbrRotationSensor", null, "AbrAngleJitter");
+            if (brush.Flow) Omit("AbrFlowSensor");
             if (brush.Scatter) Omit("AbrScatter");
             if (brush.Masking) Omit("KritaMask");
             if (brush.Resources.Any(r => r.Texture)) Omit("ConvertTexture");
             Add("ConvertSkipped", AppText.Get("AbrToolOptions"), "—", Transfer.Omitted);
+        }
+
+        private void Dynamics(KritaDynamics option, string label, string pressure, string random)
+        {
+            switch (option.Control)
+            {
+                case KritaControl.Pressure:
+                    string minimum = AppText.Get("AbrMinimum", Number(option.Percent, " %"));
+                    Add(pressure, AppText.Get("ConvertLinear") + Environment.NewLine + minimum, minimum, Transfer.Approximate);
+                    break;
+                case KritaControl.Random:
+                    string amount = Number(option.Percent, " %");
+                    Add(random, AppText.Get("ConvertRandom") + Environment.NewLine + amount, amount, Transfer.Approximate);
+                    break;
+                case KritaControl.Unsupported:
+                    Add(label, AppText.Get("AbrUnsupportedSensor"), "—", Transfer.Omitted);
+                    break;
+                case KritaControl.Invalid:
+                    Add(label, AppText.Get("AbrInvalidSensor"), "—", Transfer.Unknown);
+                    break;
+            }
         }
 
         private static string ShapeError(KritaBrush brush, KritaAutoTip shape, int count)

@@ -38,6 +38,8 @@ $ui.ShutdownMode = 'OnExplicitShutdown'
 $sha = [Security.Cryptography.SHA256]::Create()
 $field = $app.GetType('BrushViewer.BrushSetting').GetField('Value',$flags)
 
+$settingKey = $app.GetType('BrushViewer.BrushSetting').GetField('Key',$flags)
+
 function Assert-AbrExport($ok, $label) {
     if (!$ok) { throw "ABR export failed - $label" }
 }
@@ -70,6 +72,59 @@ function Get-AlphaDigest([byte[]] $pixels) {
     [BitConverter]::ToString($sha.ComputeHash($pixels)).Replace('-','').ToLowerInvariant()
 }
 
+function Get-AbrDynamics($plan) {
+    $brush = $planType.GetField('Brush',$flags).GetValue($plan)
+    $d = @{}
+    foreach ($option in 'Size','Opacity','Rotation') {
+        $sensor = $brush.GetType().GetField($option,$flags).GetValue($brush)
+        $control = $sensor.GetType().GetField('Control',$flags).GetValue($sensor).ToString()
+        $percent = $sensor.GetType().GetField('Percent',$flags).GetValue($sensor)
+        if ($control -eq 'Pressure') { $d[$option.ToLowerInvariant()] = $percent }
+        if ($control -eq 'Random') {
+            if ($option -eq 'Size') { $d.random = $percent } else { $d.angle = $percent }
+        }
+    }
+    return $d
+}
+
+function Test-AbrDynamics($preset,$d) {
+    $values = @{}
+    foreach ($s in $preset.Settings) { $values[$settingKey.GetValue($s)] = $field.GetValue($s) }
+    $expected = @{}
+    if ($d.ContainsKey('size') -or $d.ContainsKey('random') -or $d.ContainsKey('angle')) {
+        $expected.AbrDynamics = 1
+        $expected.AbrSizeMinimum = [double]$d.size
+        $expected.AbrSizeJitter = [double]$d.random
+        $expected.AbrAngleJitter = [double]$d.angle
+        if ($d.ContainsKey('size')) { $expected.AbrSizePressure = 1 }
+    }
+    if ($d.ContainsKey('opacity')) {
+        $expected.AbrTransfer = 1
+        $expected.AbrOpacityPressure = 1
+        $expected.AbrOpacityMinimum = $d.opacity
+        $expected.AbrOpacityJitter = 0
+    }
+    foreach ($key in $expected.Keys) {
+        Assert-AbrExport ($values.ContainsKey($key) -and [math]::Abs($values[$key] - $expected[$key]) -lt 0.00001) "$($preset.Name) $key"
+    }
+    foreach ($key in 'AbrSizePressure','AbrOpacityPressure','AbrDynamics','AbrTransfer','AbrScatter','AbrFlowJitter','AbrAngleControl') {
+        Assert-AbrExport ($values.ContainsKey($key) -eq $expected.ContainsKey($key)) "$($preset.Name) unexpected $key"
+    }
+}
+
+function Test-AbrCoverage($plans,$counts,$unchangedHash) {
+    $options = @($plans | ForEach-Object { Get-AbrDynamics $_ })
+    $actual = foreach ($key in 'size','opacity','random','angle') {
+        @($options | Where-Object { $_.ContainsKey($key) }).Count
+    }
+    Assert-AbrExport (($actual -join '/') -eq $counts) "size/opacity/size jitter/angle jitter $actual"
+    $plain = @($plans | Where-Object { !(Get-AbrDynamics $_).Count })
+    $file = Join-Path $directory.FullName "plain-$($plans.Count).abr"
+    Save-AbrSelection $plain $file
+    Assert-AbrExport ((Get-FileHash $file).Hash -eq $unchangedHash) 'v0.16.0 bytes without dynamics'
+    "OK dynamics $counts, $($plain.Count) unchanged presets"
+}
+
 function Test-AbrSelection($selection, $file, $count, $samples) {
     Assert-AbrExport ($selection.Count -eq $count) "$file expected $count, got $($selection.Count)"
     Save-AbrSelection $selection $file
@@ -79,7 +134,8 @@ function Test-AbrSelection($selection, $file, $count, $samples) {
         $p = $selection[$i]
         $preset = $lib.Presets[$i]
         $computed = $planType.GetField('Computed',$flags).GetValue($p)
-        $row = @{name=$p.Name; computed=$computed}
+        $row = @{name=$p.Name; computed=$computed; dynamics=(Get-AbrDynamics $p)}
+        Test-AbrDynamics $preset $row.dynamics
         $fields = @{Spcn='Spacing'; Dmtr='Diameter'; Angl='Angle'; Rndn='Roundness'}
         if ($computed) { $fields.Hrdn = 'Hardness' }
         $values = @{}
@@ -120,7 +176,7 @@ function Test-AbrSelection($selection, $file, $count, $samples) {
     }
     if ($Independent) {
         $json = Join-Path $directory.FullName 'expected.json'
-        [IO.File]::WriteAllText($json,(ConvertTo-Json -InputObject @($expected) -Compress))
+        [IO.File]::WriteAllText($json,(ConvertTo-Json -InputObject @($expected) -Depth 4 -Compress))
         node (Join-Path $PSScriptRoot 'check-abr.cjs') $file $json
         if ($LASTEXITCODE) { throw 'Independent ABR check failed' }
     }
@@ -151,7 +207,7 @@ function Test-AbrDialog($lang,$theme,$filter) {
     $bench = $ctor.Invoke(@([string]$appearance))
     $main = $bench.Window
     $main.Show()
-    $load = $bench.OpenFilesAsync([string[]]@($single,$bundle,$ellipse,$forms,(Join-Path $PSScriptRoot 'conversion.abr')))
+    $load = $bench.OpenFilesAsync([string[]]@($single,$bundle,$ellipse,$forms,$dynamics,(Join-Path $PSScriptRoot 'conversion.abr')))
     $clock = [Diagnostics.Stopwatch]::StartNew()
     while (!$load.IsCompleted -and $clock.Elapsed.TotalSeconds -lt 15) {
         $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
@@ -172,7 +228,17 @@ function Test-AbrDialog($lang,$theme,$filter) {
                 $w.FindResource('AtelierIsDark') -eq ($theme -eq 'dark')) 'direction and theme'
             $rows = $w.FindName('Rows')
             Assert-AbrExport ($rows.Items.Count -eq 2) 'filtered presets'
-            if ($filter -eq 'Geometry') {
+            if ($filter -eq 'DabControl') {
+                $details = $w.FindName('Details').Items
+                $label = if ($lang -eq 'de') { 'Deckkraft per Stiftdruck' } else { 'Opacity by pen pressure' }
+                $approx = if ($lang -eq 'de') { 'Angen' } else { 'Approximate' }
+                $pressure = @($details | Where-Object Property -ceq $label)
+                Assert-AbrExport ($pressure.Count -eq 1 -and $pressure[0].Target -ceq 'Minimum 30 %' -and
+                    $pressure[0].Status -cmatch $approx -and $details.Target -contains '35 %') 'pressure and angle'
+                $rows.SelectedIndex = 1
+                Assert-AbrExport ($details.Target -contains '75 %') 'size jitter'
+                $rows.SelectedIndex = 0
+            } elseif ($filter -eq 'Geometry') {
                 $simulation = if ($lang -eq 'de') { 'FX-Simulation' } else { 'FX simulation' }
                 Assert-AbrExport ($rows.Items[0].Image.PixelWidth -eq 95 -and
                     $w.FindName('Notice').Text -cmatch $simulation) 'simulated shape'
@@ -191,7 +257,7 @@ function Test-AbrDialog($lang,$theme,$filter) {
             $word = if ($lang -eq 'de') { 'Experimentell' } else { 'Experimental' }
             Assert-AbrExport (!$saveButton.IsEnabled -and $w.Title -cmatch $word -and $w.FindName('Notice').Text -cmatch $word) 'localized warning'
             Invoke-AbrClick $w.FindName('Accept')
-            Assert-AbrExport ($saveButton.IsEnabled -and $w.FindName('Losses').ToolTip -match 'Textur') 'losses and confirmation'
+            Assert-AbrExport ($saveButton.IsEnabled -and $w.FindName('Losses').ToolTip -match $(if ($filter -eq 'DabControl') { 'Jitter' } else { 'Textur' })) 'losses and confirmation'
             if ($ScreenshotFolder) {
                 $w.Height = 855
                 $w.UpdateLayout()
@@ -199,7 +265,7 @@ function Test-AbrDialog($lang,$theme,$filter) {
                 $image.Render($w)
                 $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
                 $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($image))
-                $prefix = if ($filter -eq 'Geometry') { 'abr-form' } else { 'abr' }
+                $prefix = if ($filter -eq 'DabControl') { 'abr-dynamics' } elseif ($filter -eq 'Geometry') { 'abr-form' } else { 'abr' }
                 $file = [IO.File]::Create((Join-Path $ScreenshotFolder "$prefix-$lang-$theme.png"))
                 try { $encoder.Save($file) } finally { $file.Dispose() }
             }
@@ -327,10 +393,83 @@ try {
             Assert-AbrExport ($found.Count -eq 1 -and [math]::Abs($field.GetValue($s) - $field.GetValue($found[0])) -lt 0.0001) "control $i $($s.Origin)"
         }
     }
+    $dynamics = Join-Path $PSScriptRoot 'dynamics.bundle'
+    $motion = @(Get-AbrPlans $dynamics)
+    # Invalid curves must be reported separately from unsupported combinations.
+    $resultField = $app.GetType('BrushViewer.ConversionField').GetField('Result',$flags)
+    $sizeLabel = $app.GetType('BrushViewer.AppText').GetMethod('Get',$static).Invoke($null,@('AbrSizeSensor',[object[]]@()))
+    foreach ($case in $motion | Where-Object Name -in 'Malformed','Combined','Disabled') {
+        $fields = $planType.GetField('Fields',$flags).GetValue($case)
+        $size = @($fields | Where-Object Property -eq $sizeLabel)
+        if ($case.Name -eq 'Disabled') {
+            Assert-AbrExport (!$size.Count) 'disabled sensor'
+        } else {
+            $state = if ($case.Name -eq 'Malformed') { 'Unknown' } else { 'Omitted' }
+            Assert-AbrExport ($size.Count -eq 1 -and $resultField.GetValue($size[0]).ToString() -eq $state) "$($case.Name) loss"
+        }
+    }
+    $motionFile = Join-Path $directory.FullName 'dynamics.abr'
+    Test-AbrSelection $motion $motionFile 14 1
+    $motionBack = [BrushViewer.AbrReader]::Read($motionFile)
+    $cases = @{
+        'DabControl A' = @{size=40; opacity=30; angle=35}
+        'DabControl B' = @{random=75; angle=35}
+        'Common' = @{opacity=62.5}
+        'Separate' = @{size=0}
+        'Malformed' = @{opacity=30}
+    }
+    foreach ($preset in $motionBack.Presets) {
+        $wanted = $cases[$preset.Name]
+        if (!$wanted) { $wanted = @{} }
+        Test-AbrDynamics $preset $wanted
+    }
+    foreach ($name in $cases.Keys) { Assert-AbrExport ($motionBack.Presets.Name -contains $name) $name }
+    Assert-AbrExport ((Get-FileHash $pure).Hash -eq '7E3C43CF0590C5E59E0AF7ADE530874C346E7D16AEB83F2382F938AC75341B94') 'v0.16.0 shape bytes'
+    # Reuse the measured Krita controls. Combined size sensors and scatter must stay out.
+    $source = [BrushViewer.AbrReader]::Read((Join-Path $PSScriptRoot 'motion.abr'))
+    $outbound = $kritaPlan.GetMethod('Create',$static).Invoke($null,(,$source.Presets))
+    $middle = [string](Join-Path $directory.FullName 'motion.bundle')
+    $app.GetType('BrushViewer.KritaExport').GetMethod('Save',$static).Invoke($null,@($outbound,$middle,$true,$false,$none))
+    $returned = Join-Path $directory.FullName 'motion.abr'
+    Test-AbrSelection @(Get-AbrPlans $middle) $returned 15 0
+    $controls = [BrushViewer.AbrReader]::Read($returned)
+    $known = @{
+        FXSizeLow=@{random=20}; FXSizeHigh=@{random=75}
+        FXAngleLow=@{angle=5}; FXAngleHigh=@{angle=35}
+        FXMinSize=@{size=40}; FXMinOpacity=@{opacity=30}
+        FXCombined=@{angle=20; opacity=30}; FXDirection=@{angle=10}
+    }
+    foreach ($preset in $controls.Presets) {
+        $wanted = $known[$preset.Name]
+        if (!$wanted) { $wanted = @{} }
+        Test-AbrDynamics $preset $wanted
+    }
     if ($SampleFolder) {
         $all = @(Get-ChildItem -LiteralPath $SampleFolder -File | Where-Object Extension -in '.kpp','.bundle' | ForEach-Object { Get-AbrPlans $_.FullName })
         Assert-AbrExport ($all.Count -eq 261) 'reference files'
         Test-AbrSelection @($all | Where-Object Available) (Join-Path $directory.FullName 'references.abr') 68 35
+        $expectedDynamics = @{
+            'Sponge_texture'=@{size=78.3133}; 'b)_Basic-6_Details'=@{size=0}
+            'd)_Ink-4_Pen_Rough'=@{size=0}; 'f)_Bristles-2_Flat_Rough'=@{size=0}
+            'f)_Bristles-3_Large_Smooth'=@{size=77.1084}; 'f)_Dry_Roller'=@{size=48.5593}
+            'h)_Chalk_Details'=@{size=24.0175}; 'y)_Texture_Big'=@{size=78.3133}
+            'y)_Texture_Hair'=@{size=48.9083}; 'Texture_hair'=@{random=50.6024}
+            'Bristle_frottis'=@{opacity=42.5703}; 'b)_Basic-2_Opacity'=@{opacity=0}
+            'z)_Stamp_Bokeh'=@{opacity=0}; 'z)_Stamp_Vegetal'=@{opacity=0}
+            'preset-stripes-vert-v2'=@{opacity=0}
+            'FX_explode'=@{angle=100}; 'Splatter_thin'=@{angle=100}
+            'y)_Texture_Spines'=@{angle=100}; 'y)_Texture_Splat'=@{angle=100}
+            'y)_Texture_Spray'=@{opacity=61.0442; random=100; angle=100}
+        }
+        $real = [BrushViewer.AbrReader]::Read((Join-Path $directory.FullName 'references.abr'))
+        foreach ($preset in $real.Presets) {
+            $wanted = $expectedDynamics[$preset.Name]
+            if (!$wanted) { $wanted = @{} }
+            Test-AbrDynamics $preset $wanted
+            $expectedDynamics.Remove($preset.Name)
+        }
+        Assert-AbrExport (!$expectedDynamics.Count) 'all expected reference controls present'
+        Test-AbrCoverage @($all | Where-Object Available) '9/6/2/5' '781D6E027B634501F69DC28A89851613F1DEE9B65E9E7F3142E08E9F608FEF25'
         $raster = Join-Path $directory.FullName 'ref-raster.abr'
         Test-AbrSelection @($all | Where-Object { $_.Available -and !$planType.GetField('Computed',$flags).GetValue($_) }) $raster 44 35
         "Reference raster SHA-256 $((Get-FileHash $raster).Hash)"
@@ -338,6 +477,7 @@ try {
     if ($Collection) {
         $batch = @(Get-AbrPlans $Collection | Where-Object Available)
         Test-AbrSelection $batch (Join-Path $directory.FullName 'collection.abr') 217 88
+        Test-AbrCoverage $batch '34/22/28/183' '9BE2FF5184002DF1ABBEAEB0894CE7ACFC9894B34069F65FE56DF202B69E10F6'
         $raster = Join-Path $directory.FullName 'batch-raster.abr'
         Test-AbrSelection @($batch | Where-Object { !$planType.GetField('Computed',$flags).GetValue($_) }) $raster 190 88
         "Collection raster SHA-256 $((Get-FileHash $raster).Hash)"
@@ -358,6 +498,7 @@ try {
         foreach ($theme in 'light','dark') {
             Test-AbrDialog $lang $theme 'Twin'
             Test-AbrDialog $lang $theme 'Geometry'
+            Test-AbrDialog $lang $theme 'DabControl'
         }
     }
 } finally {

@@ -4,6 +4,23 @@
 
 **Experimentell ab v0.15.0.** FX und ein unabhängiger Leser konnten die erzeugten Dateien lesen. Import, Neustart und Zeichnen in Photoshop sowie der direkte Vergleich mit Originalabdrücken stehen aus.
 
+## Druck und Variation im Entwicklungsstand
+
+Bei Pixelpinseln mit Rasterspitze oder berechneter Form prüft FX Größe, Deckkraft und Winkel einzeln. Im Beispiel sind 40 % Mindestdurchmesser und 30 % Mindestdeckkraft eingestellt. Die Winkelvariation beträgt 35 %. Die Vorschau zeigt nur die Spitze. Die Wirkung beim Zeichnen kann abweichen.
+
+![Druckminima und Winkelvariation in der Verlustanzeige](screenshots/abr-export-de.png)
+
+| Krita-Einstellung | ABR 6.2 |
+| --- | --- |
+| Größe per Stiftdruck | `szVr` mit Drucksteuerung und `minimumDiameter` |
+| Deckkraft per Stiftdruck | `opVr` mit Drucksteuerung und Minimum `Mnm ` |
+| Zufällige Größe pro Abdruck | `szVr` mit Variation vom unteren Größenfaktor bis 100 % |
+| Zufälliger Winkel pro Abdruck | `angleDynamics` mit symmetrischer Variation als Anteil einer vollen Drehung |
+
+Pro Einstellung muss ein einzelner Sensor (`pressure` oder `fuzzy`) mit voller Stärke und einer lesbaren, steigenden Zweipunktkurve über den gesamten Eingabebereich vorliegen. Größe und Deckkraft müssen bei 100 % enden. Bei der Winkelvariation muss die Kurve um 50 % zentriert sein. Die Deckkraftkurve kann auch ohne den Schalter `PressureOpacity` aktiv sein.
+
+FX zeigt die Übertragung als Annäherung an. Kombinierte Sensoren derselben Einstellung, mehrstufige Kurven und Flusssteuerung entfallen. Unlesbare Sensordaten sperren keine sonst geeignete Spitze. Bei einer Kombination aus Druck und Zufall für die Größe kann beispielsweise eine separate Winkelvariation erhalten bleiben.
+
 ## Berechnete Spitzen ab v0.16.0
 
 Die Rasterausgabe ist seit v0.15.0 verfügbar. Ab v0.16.0 unterstützt FX zusätzlich runde und elliptische Standardspitzen des Krita-Pixelpinsels. In **Nach Photoshop…** kannst du beide Arten gemeinsam auswählen. Bei einer berechneten Spitze zeigt FX eine **Simulation**. Im Beispiel wird aus einem Achsenverhältnis von 0,5 eine Rundheit von 50 %. Der Kantenverlauf von 0,4 ergibt näherungsweise 40 % Härte.
@@ -25,7 +42,7 @@ Eine Vorgabe erhält einen eigenen Eintrag in `desc`. Eine Rasterspitze verweist
 | Fester Abstand von 0,01 bis 10 | Faktor × 100 in Prozent. Automatischer oder unklarer Abstand erhält sichtbar 25 %. |
 | Größe der Rasterspitze | Längste Kante × Skalierung, angenähert. Außerhalb von 1 bis 2.500 px oder bei fehlender Skalierung gilt die Originalkante. |
 | Winkel | Bogenmaß in Grad zwischen −180° und 180° umgerechnet. Drehrichtung ungeprüft. Bei Rasterspitzen ersetzt 0° einen fehlenden Wert. |
-| Werkzeug, Druck, Streuung, Maskenpinsel und Texturen | Entfallen. Ein Verwischpinsel liefert zum Beispiel nur die vereinfachte Hauptspitze. |
+| Werkzeug, Streuung, Maskenpinsel und Texturen | Entfallen. Ein Verwischpinsel liefert zum Beispiel nur die vereinfachte Hauptspitze. |
 
 GIH-Folgen, SVG, Farbe, PNG-Transparenz, leere Masken und nicht eindeutig aufgelöste Hauptspitzen bleiben gesperrt. Weder die KPP-Vorschau noch ein Muster ersetzt die Spitze. FX greift nur auf die eingebetteten oder im Bundle zugeordneten Daten zu.
 
@@ -43,7 +60,18 @@ Maximal 2.500 px pro Kante, 20.000 Vorgaben und 512 MiB pro ABR sind Grenzen die
 
 FX und [ag-psd](https://github.com/Agamnentzar/ag-psd/blob/master/src/abr.ts) 34.4.2 lasen die Ausgaben. Namen, Reihenfolge sowie Maße und SHA-256 der Rasterdeckkraftwerte stimmten mit den ausgewählten Quellen überein. ag-psd bestätigte die geplanten Werte für Abstand, Winkel und Größe. Die synthetische Probe enthält drei Verweise auf dieselbe Maske mit 1 %, 50 % und 60 % Abstand. Der Rückweg prüft die Krita-Daten des Pakets. Bereits beim ersten Export entfallene Eigenschaften bleiben verloren.
 
-Von 140 berechneten Hauptspitzen der zehn Referenzdateien erfüllten 24 die Kriterien (21 Kreise und drei Ellipsen). Acht haben einen festen Abstand, 16 verwenden den Ersatzwert für Automatik. Die 44 bisherigen Rastervorgaben bleiben verfügbar. Die reinen Rasterausgaben mit 6, 44 und 190 Vorgaben waren bytegleich mit den Exporten von v0.15.0.
+Von 140 berechneten Hauptspitzen der zehn Referenzdateien erfüllten 24 die Kriterien (21 Kreise und drei Ellipsen). Acht haben einen festen Abstand, 16 verwenden den Ersatzwert für Automatik. Die 44 bisherigen Rastervorgaben bleiben verfügbar. Bei der Prüfung von v0.16.0 waren die reinen Rasterausgaben mit 6, 44 und 190 Vorgaben bytegleich mit den Exporten von v0.15.0.
+
+### Prüfung der Dynamik
+
+| Auswahl | Größendruck | Deckkraftdruck | Größenvariation | Winkelvariation |
+| --- | ---: | ---: | ---: | ---: |
+| 68 Krita-Vorgaben | 9 | 6 | 2 | 5 |
+| 217 Rückkonvertierungen | 34 | 22 | 28 | 183 |
+
+Mehrfachzählung ist möglich. 20 der 68 und 211 der 217 Vorgaben erhielten mindestens eine Steuerung. Beim Rückweg entfiel in 155 Fällen die kombinierte Größensteuerung. Die jeweils übrigen 48 und 6 Vorgaben ergaben als separate Auswahl bytegleiche Dateien zum Stand von v0.16.0.
+
+FX und ag-psd prüften die Steuerungen und Prozentwerte mit einer Toleranz unter 0,00001 Prozentpunkten. 14 synthetische Krita-Fälle und 15 Kontrollen aus [motion.abr](../tests/motion.abr) prüfen auch deaktivierte, kombinierte und beschädigte Einstellungen. Die 15 Kontrollen durchlaufen ABR → Krita-Bundle → ABR.
 
 Ein separater Vergleich der 27 berechneten Vorgaben mit den [sechs ursprünglichen ABR-Dateien](abr-formatpruefung.md) bestätigte Namen, Reihenfolge, Durchmesser, Rundheit, Härte, Winkel und Abstand. Die größte numerische Differenz lag unter 0,00001. Von diesen Vorgaben hatten im Krita-Bundle 20 einen aktiven Maskenpinsel und 18 eine Textur. Beide Eigenschaften entfallen. Die 217 Einträge belegen die Übertragung der Grundvorgaben.
 
@@ -62,4 +90,4 @@ powershell.exe -STA -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-AbrExp
 
 `-SampleFolder` ergänzt einen Ordner mit den zehn Referenzdateien. `-Collection` ergänzt das separat benötigte Sammlungspaket mit 217 Vorgaben. Die Anwendung benötigt weder Node.js noch ag-psd.
 
-**Offen in Photoshop.** Datei über das Pinselmenü importieren, Photoshop neu starten, Vorgaben einzeln auswählen und zeichnen. Namen, Zuordnung, Einzelabdrücke, Abstand, Durchmesser und Drehrichtung mit dokumentierten Krita-Proben vergleichen. Für die Strichwirkung fehlt bislang ein direkter Nachweis.
+**Offen in Photoshop.** Datei über das Pinselmenü importieren, Photoshop neu starten, Vorgaben einzeln auswählen und zeichnen. Namen, Zuordnung, Einzelabdrücke, Abstand, Durchmesser und Drehrichtung mit dokumentierten Krita-Proben vergleichen. Mit einem Stift leichten, mittleren und vollen Druck prüfen. Bei gleicher Größe und gleichem Abstand mehrere Abdrücke für Größen- und Winkelvariation vergleichen. Für die Strichwirkung fehlt bislang ein direkter Nachweis.

@@ -4,6 +4,23 @@
 
 **Experimental from v0.15.0.** FX and an independent reader opened the generated files. Import, restart and painting tests in Photoshop and direct comparison with original brush impressions are pending.
 
+## Pressure and jitter in the development build
+
+For pixel brushes with raster or computed tips, FX checks size, opacity and angle separately. In this example, the minimum diameter is 40%, minimum opacity is 30% and angle jitter is 35%. The preview shows the tip alone. Painting results may differ.
+
+![Minimum pressure settings and angle jitter in the conversion details](screenshots/abr-export-en.png)
+
+| Krita setting | ABR 6.2 |
+| --- | --- |
+| Size by pen pressure | `szVr` with pressure control and `minimumDiameter` |
+| Opacity by pen pressure | `opVr` with pressure control and minimum `Mnm ` |
+| Random size per dab | `szVr` with jitter from the lower size factor to 100% |
+| Random angle per dab | `angleDynamics` with symmetric jitter as a fraction of a full turn |
+
+Each setting needs a single sensor (`pressure` or `fuzzy`) at full strength with a readable, increasing two-point curve over the entire input range. Size and opacity must end at 100%. Angle jitter requires a curve centered on 50%. The opacity curve can be active even without the `PressureOpacity` switch.
+
+FX marks these transfers as approximate. It omits combined sensors for the same setting, multi-point curves and flow control. Unreadable sensor data leaves an otherwise eligible tip available. For example, a brush combining pressure and randomness for size can still retain separate angle jitter.
+
 ## Computed tips from v0.16.0
 
 Raster export is available from v0.15.0. From v0.16.0, FX also supports standard round and elliptical tips from Krita’s Pixel Brush Engine. **Convert to Photoshop…** lets you select both kinds together. For computed tips, FX shows a **simulation**. In the example, an axis ratio of 0.5 becomes 50% roundness. A fade of 0.4 maps to approximately 40% hardness.
@@ -25,7 +42,7 @@ Each preset gets a separate entry in `desc`. A raster tip references an uncompre
 | Fixed spacing from 0.01 to 10 | Factor × 100 as a percentage. Automatic or unclear spacing gets a visible 25% fallback. |
 | Raster tip size | Longest edge × scale, approximate. Missing scale or a result outside 1 to 2,500 px uses the original edge length. |
 | Angle | Radians converted to degrees between −180° and 180°. Rotation direction is unverified. Raster tips default to 0° if the angle is missing. |
-| Engine, pressure, scatter, masking brushes and textures | Omitted. A smudge brush, for instance, only provides its simplified main tip. |
+| Engine, scatter, masking brushes and textures | Omitted. A smudge brush, for instance, only provides its simplified main tip. |
 
 GIH sequences, SVG, color, PNG transparency, empty masks and unresolved or ambiguous main tips are blocked. FX never substitutes a KPP thumbnail or a pattern for a tip. It uses only embedded data or resources resolved inside the bundle.
 
@@ -43,7 +60,18 @@ This exporter limits each edge to 2,500 px and each ABR to 20,000 presets and 51
 
 FX and [ag-psd](https://github.com/Agamnentzar/ag-psd/blob/master/src/abr.ts) 34.4.2 read the outputs. Names, order, raster dimensions and SHA-256 hashes of opacity values matched the selected sources. ag-psd confirmed the planned spacing, angle and size values. The synthetic case includes three presets sharing one mask at 1%, 50% and 60% spacing. The return trip checks the Krita data in the bundle. Settings lost during the initial conversion remain lost.
 
-Of 140 computed main tips across the ten reference files, 24 met the criteria (21 circles and three ellipses). Eight use fixed spacing and 16 use the automatic spacing fallback. All 44 raster presets remain available. Raster-only exports of 6, 44 and 190 presets matched the v0.15.0 files byte for byte.
+Of 140 computed main tips across the ten reference files, 24 met the criteria (21 circles and three ellipses). Eight use fixed spacing and 16 use the automatic spacing fallback. All 44 raster presets remain available. During v0.16.0 verification, raster-only exports of 6, 44 and 190 presets matched the v0.15.0 files byte for byte.
+
+### Dynamics verification
+
+| Selection | Size pressure | Opacity pressure | Size jitter | Angle jitter |
+| --- | ---: | ---: | ---: | ---: |
+| 68 Krita presets | 9 | 6 | 2 | 5 |
+| 217 return conversions | 34 | 22 | 28 | 183 |
+
+A preset can have more than one control. 20 of 68 and 211 of 217 presets received at least one control. Combined size controls were omitted in 155 return conversions. Exporting the respective remaining 48 and 6 presets separately produced byte-identical files to v0.16.0.
+
+FX and ag-psd checked controls and percentages with differences below 0.00001 percentage points. The 14 synthetic Krita cases and 15 controls from [motion.abr](../tests/motion.abr) also cover disabled, combined and malformed settings. The 15 controls go through ABR → Krita bundle → ABR.
 
 A separate comparison of the 27 computed presets with the [six original ABR files](abr-format-check.md) confirmed names, order, diameter, roundness, hardness, angle and spacing. The largest numerical difference was below 0.00001. In the Krita bundle, 20 of these presets used a masking brush and 18 used a texture. Both features are omitted. The 217 entries establish coverage of basic presets.
 
@@ -62,4 +90,4 @@ powershell.exe -STA -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-AbrExp
 
 `-SampleFolder` adds a folder containing the ten reference files. `-Collection` adds the separate 217-preset bundle. The app requires neither Node.js nor ag-psd.
 
-**Pending in Photoshop.** Import from the Brushes menu, restart Photoshop, select each preset and paint a stroke. Compare names, links, individual dabs, spacing, diameter and rotation direction against documented Krita samples. Stroke fidelity remains unverified.
+**Pending in Photoshop.** Import from the Brushes menu, restart Photoshop, select each preset and paint a stroke. Compare names, links, individual dabs, spacing, diameter and rotation direction against documented Krita samples. Test light, medium and full pressure with a pen. Compare multiple dabs for size and angle jitter at matching size and spacing. Stroke fidelity remains unverified.

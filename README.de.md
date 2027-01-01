@@ -94,12 +94,14 @@ Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte
 ### Krita-Pinsel als ABR 6.2 speichern (experimentell ab v0.15.0)
 
 1. Öffne eine oder mehrere KPP- oder Bundle-Dateien. Filtere unter **Pinselvorgaben** nach Name oder Quelle, wähle eine Krita-Karte und klicke auf **Nach Photoshop…**.
-2. Markiere die gewünschten Vorgaben. Bei Rasterspitzen zeigt die Vorschau die tatsächliche Hauptmaske. Prüfe Abstand, Größe, Winkel und die angezeigten Verluste. Bestätige die Einschränkungen für deine Auswahl.
+2. Markiere die gewünschten Vorgaben. Bei Rasterspitzen zeigt die Vorschau die tatsächliche Hauptmaske. Prüfe Abstand, Größe, Winkel, Dynamik und die angezeigten Verluste. Bestätige die Einschränkungen für deine Auswahl.
 3. Speichere die Auswahl in einer neuen `.abr`-Datei. Die Originale bleiben unverändert.
 
-Unterstützt werden einkanalige GBR-Masken und deckende Graustufen-PNGs mit 8 Bit. Druck, Streuung, Texturen und Maskenpinsel entfallen. **Import und Zeichnen in Photoshop sind ungeprüft.** [Prüfergebnisse und Grenzen](docs/abr-export.de.md)
+Unterstützt werden einkanalige GBR-Masken und deckende Graustufen-PNGs mit 8 Bit. Streuung, Texturen und Maskenpinsel entfallen. **Import und Zeichnen in Photoshop sind ungeprüft.** [Prüfergebnisse und Grenzen](docs/abr-export.de.md)
 
-**Neu in v0.16.0.** Runde und elliptische Standardspitzen des Krita-Pixelpinsels lassen sich gemeinsam mit Rasterspitzen speichern. FX zeigt berechnete Formen als Simulation. Der Kantenverlauf ergibt einen angenäherten Härtewert. Bei automatischem Abstand verwendet FX 25 %.
+**Dynamik im Entwicklungsstand.** Bei Pixelpinseln kann FX linearen Stiftdruck für Größe und Deckkraft mit Mindestwerten sowie einfache Größen- und Winkelvariation annähern. Prüfe die Angaben pro Vorgabe. Kombinierte Sensoren und mehrstufige Druckkurven entfallen. Die Vorschau zeigt nur die Spitze.
+
+**Ab v0.16.0.** Runde und elliptische Standardspitzen des Krita-Pixelpinsels lassen sich gemeinsam mit Rasterspitzen speichern. FX zeigt berechnete Formen als Simulation. Der Kantenverlauf ergibt einen angenäherten Härtewert. Bei automatischem Abstand verwendet FX 25 %.
 
 ![Experimenteller ABR-Export mit Vorschau der Hauptmaske, angenähertem Winkel und ausgelassenen Einstellungen](docs/screenshots/abr-export-de.png)
 
