@@ -320,9 +320,16 @@ namespace BrushViewer
             if (!values.TryGetValue("AbrAngle", out angle) || !values.TryGetValue("AbrRoundness", out roundness) ||
                 !values.TryGetValue("AbrHardness", out hardness) || !values.TryGetValue("AbrDiameter", out diameter) ||
                 diameter <= 0 || roundness <= 0) return null;
+            return SimulateShape(angle, roundness, hardness, side);
+        }
+
+        internal static BitmapSource SimulateShape(double angle, double roundness, double hardness, int side)
+        {
             double radians = angle * Math.PI / 180, c = Math.Cos(radians), s = Math.Sin(radians);
             var pixels = new byte[side * side];
             double center = (side - 1) / 2.0, radius = side * 0.475;
+            // A subpixel minor axis can fall between two rows in an even-sized preview.
+            if (radius * roundness / 100 <= 0.5) center = side / 2;
             for (int i = 0; i < pixels.Length; i++)
             {
                 double x = (i % side - center) / radius, y = (i / side - center) / radius;

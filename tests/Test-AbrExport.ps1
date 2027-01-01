@@ -1,4 +1,4 @@
-param([switch] $Independent, [string] $SampleFolder, [string] $Collection, [string] $ScreenshotFolder)
+param([switch] $Independent, [switch] $Stress, [string] $SampleFolder, [string] $Collection, [string] $ScreenshotFolder)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework
 Add-Type -TypeDefinition @'
@@ -36,6 +36,7 @@ $dispatcher = [Windows.Threading.Dispatcher]::CurrentDispatcher
 $ui = [Windows.Application]::new()
 $ui.ShutdownMode = 'OnExplicitShutdown'
 $sha = [Security.Cryptography.SHA256]::Create()
+$field = $app.GetType('BrushViewer.BrushSetting').GetField('Value',$flags)
 
 function Assert-AbrExport($ok, $label) {
     if (!$ok) { throw "ABR export failed - $label" }
@@ -76,6 +77,31 @@ function Test-AbrSelection($selection, $file, $count, $samples) {
     Assert-AbrExport (!$lib.Warnings.Count -and $lib.Presets.Count -eq $count -and $lib.Brushes.Count -eq $samples) "$file structure"
     $expected = for ($i = 0; $i -lt $count; $i++) {
         $p = $selection[$i]
+        $preset = $lib.Presets[$i]
+        $computed = $planType.GetField('Computed',$flags).GetValue($p)
+        $row = @{name=$p.Name; computed=$computed}
+        $fields = @{Spcn='Spacing'; Dmtr='Diameter'; Angl='Angle'; Rndn='Roundness'}
+        if ($computed) { $fields.Hrdn = 'Hardness' }
+        $values = @{}
+        foreach ($setting in $preset.Settings) {
+            $values[($setting.Origin -split '[/ ]')[1]] = $field.GetValue($setting)
+        }
+        foreach ($key in $fields.Keys) {
+            $wanted = $planType.GetField($fields[$key],$flags).GetValue($p)
+            Assert-AbrExport ($values.ContainsKey($key) -and [math]::Abs($values[$key] - $wanted) -lt 0.0001) "$key at $i"
+        }
+        $row.spacing = $values.Spcn
+        $row.angle = $values.Angl
+        $row.size = $values.Dmtr
+        Assert-AbrExport ($preset.Name -ceq $p.Name -and $values.Intr -eq 1) "name and spacing at $i"
+        if ($computed) {
+            Assert-AbrExport (!$preset.Resources[0].Tip -and $preset.Settings.Origin -contains 'computedBrush/Hrdn #Prc' -and
+                $preset.Preview) "computed descriptor without a mask at $i"
+            $row.hardness = $values.Hrdn
+            $row.roundness = $values.Rndn
+            $row
+            continue
+        }
         $source = $planType.GetField('Tip',$flags).GetValue($p)
         $pixels = $source.Alpha
         if (!$pixels) {
@@ -84,17 +110,13 @@ function Test-AbrSelection($selection, $file, $count, $samples) {
             for ($j = 0; $j -lt $pixels.Length; $j++) { $pixels[$j] = 255 - $bgra[$j*4] }
         }
         $digest = Get-AlphaDigest $pixels
-        $preset = $lib.Presets[$i]
         $tip = $preset.Resources[0].Tip
-        Assert-AbrExport ($preset.Name -ceq $p.Name -and $tip.Width -eq $source.Width -and $tip.Height -eq $source.Height -and
-            (Get-AlphaDigest $tip.Alpha) -ceq $digest) "name, dimensions and alpha at $i"
-        $values = @{}
-        foreach ($setting in $preset.Settings) { $values[($setting.Origin -split '[/ ]')[1]] = $setting.Display }
-        Assert-AbrExport ($values.ContainsKey('Spcn') -and $values.ContainsKey('Dmtr') -and $values.ContainsKey('Angl')) 'units'
-        @{name=$p.Name; width=$tip.Width; height=$tip.Height; digest=$digest;
-          spacing=$planType.GetField('Spacing',$flags).GetValue($p)
-          angle=$planType.GetField('Angle',$flags).GetValue($p)
-          size=$planType.GetField('Diameter',$flags).GetValue($p)}
+        Assert-AbrExport ($tip.Width -eq $source.Width -and $tip.Height -eq $source.Height -and
+            (Get-AlphaDigest $tip.Alpha) -ceq $digest) "dimensions and alpha at $i"
+        $row.width = $tip.Width
+        $row.height = $tip.Height
+        $row.digest = $digest
+        $row
     }
     if ($Independent) {
         $json = Join-Path $directory.FullName 'expected.json'
@@ -102,7 +124,7 @@ function Test-AbrSelection($selection, $file, $count, $samples) {
         node (Join-Path $PSScriptRoot 'check-abr.cjs') $file $json
         if ($LASTEXITCODE) { throw 'Independent ABR check failed' }
     }
-    "OK FX $count presets with $samples distinct masks, names, order and exact pixels, $((Get-Item $file).Length) bytes"
+    "OK FX $count presets with $samples distinct masks, verified names, order, parameters and mask pixels, $((Get-Item $file).Length) bytes"
 }
 
 function Test-AbrLimit($selection, [long] $offset) {
@@ -121,7 +143,7 @@ function Invoke-AbrClick($control) {
     $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{})
 }
 
-function Test-AbrDialog($lang,$theme) {
+function Test-AbrDialog($lang,$theme,$filter) {
     $appearance = Join-Path $directory.FullName 'appearance.txt'
     [IO.File]::WriteAllText((Join-Path $directory.FullName 'language.txt'),$lang)
     [IO.File]::WriteAllText($appearance,$theme)
@@ -129,7 +151,7 @@ function Test-AbrDialog($lang,$theme) {
     $bench = $ctor.Invoke(@([string]$appearance))
     $main = $bench.Window
     $main.Show()
-    $load = $bench.OpenFilesAsync([string[]]@($single,$bundle,(Join-Path $PSScriptRoot 'conversion.abr')))
+    $load = $bench.OpenFilesAsync([string[]]@($single,$bundle,$ellipse,$forms,(Join-Path $PSScriptRoot 'conversion.abr')))
     $clock = [Diagnostics.Stopwatch]::StartNew()
     while (!$load.IsCompleted -and $clock.Elapsed.TotalSeconds -lt 15) {
         $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
@@ -139,7 +161,7 @@ function Test-AbrDialog($lang,$theme) {
     $button = $view.FindName('Convert')
     $view.FindName('Search').Text = 'FXSpace'
     Assert-AbrExport ($button.Content -match 'Krita') 'other direction'
-    $view.FindName('Search').Text = 'Twin'
+    $view.FindName('Search').Text = $filter
     Assert-AbrExport ($button.IsVisible -and $button.Content -match 'Photoshop') 'filtered action'
     $script:dialogError = $null
     $script:checkedDialog = $false
@@ -149,7 +171,20 @@ function Test-AbrDialog($lang,$theme) {
             Assert-AbrExport ($w.Title -match 'ABR 6.2' -and !$w.FindName('Single').IsVisible -and
                 $w.FindResource('AtelierIsDark') -eq ($theme -eq 'dark')) 'direction and theme'
             $rows = $w.FindName('Rows')
-            Assert-AbrExport ($rows.Items.Count -eq 2 -and $rows.Items[0].Image.PixelWidth -eq 4) 'filtered raster preview'
+            Assert-AbrExport ($rows.Items.Count -eq 2) 'filtered presets'
+            if ($filter -eq 'Geometry') {
+                $simulation = if ($lang -eq 'de') { 'FX-Simulation' } else { 'FX simulation' }
+                Assert-AbrExport ($rows.Items[0].Image.PixelWidth -eq 95 -and
+                    $w.FindName('Notice').Text -cmatch $simulation) 'simulated shape'
+                $details = $w.FindName('Details').Items
+                Assert-AbrExport ($details.Target -contains '50 %' -and $details.Target -contains '40 %' -and
+                    $details.Target -contains 'Ellipse') 'shape details'
+                $rows.SelectedIndex = 1
+                Assert-AbrExport ($details.Target -contains $(if ($lang -eq 'de') { 'Kreis' } else { 'Circle' })) 'computed circle'
+                $rows.SelectedIndex = 0
+            } else {
+                Assert-AbrExport ($rows.Items[0].Image.PixelWidth -eq 4 -and $w.FindName('Notice').Text -notmatch 'simulation') 'raster preview'
+            }
             Assert-AbrExport ($w.FindName('SourceLabel').Text -eq 'Krita' -and $w.FindName('TargetLabel').Text -eq 'Photoshop') 'columns'
             Invoke-AbrClick $w.FindName('All')
             $saveButton = $w.FindName('Save')
@@ -158,11 +193,14 @@ function Test-AbrDialog($lang,$theme) {
             Invoke-AbrClick $w.FindName('Accept')
             Assert-AbrExport ($saveButton.IsEnabled -and $w.FindName('Losses').ToolTip -match 'Textur') 'losses and confirmation'
             if ($ScreenshotFolder) {
-                $image = [Windows.Media.Imaging.RenderTargetBitmap]::new([int]$w.ActualWidth,[int]$w.ActualHeight,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+                $w.Height = 855
+                $w.UpdateLayout()
+                $image = [Windows.Media.Imaging.RenderTargetBitmap]::new([int]$w.Content.ActualWidth,[int]$w.Content.ActualHeight,96,96,[Windows.Media.PixelFormats]::Pbgra32)
                 $image.Render($w)
                 $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
                 $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($image))
-                $file = [IO.File]::Create((Join-Path $ScreenshotFolder "abr-$lang-$theme.png"))
+                $prefix = if ($filter -eq 'Geometry') { 'abr-form' } else { 'abr' }
+                $file = [IO.File]::Create((Join-Path $ScreenshotFolder "$prefix-$lang-$theme.png"))
                 try { $encoder.Save($file) } finally { $file.Dispose() }
             }
             Invoke-AbrClick $w.FindName('None')
@@ -175,7 +213,7 @@ function Test-AbrDialog($lang,$theme) {
     if ($script:dialogError) { throw $script:dialogError }
     Assert-AbrExport $script:checkedDialog 'actual conversion dialog'
     $main.Close()
-    "OK $lang $theme"
+    "OK $lang $theme $filter"
 }
 
 try {
@@ -197,7 +235,6 @@ try {
     $back = [BrushViewer.AbrReader]::Read($target)
     $unicode = ([string][char]0xd6) + 'l & ' + [char]0x58a8 + ' ' + [char]::ConvertFromUtf32(0x1f58c)
     Assert-AbrExport ($back.Presets[0].Name -ceq $unicode) 'Unicode and XML escape'
-    $field = $app.GetType('BrushViewer.BrushSetting').GetField('Value',$flags)
     foreach ($i in 0..4) {
         $settings = @{}
         foreach ($setting in $back.Presets[$i].Settings) { $settings[($setting.Origin -split '[/ ]')[1]] = $field.GetValue($setting) }
@@ -210,6 +247,7 @@ try {
     Assert-AbrRejected { Test-AbrLimit $valid ($offset + 1) } ([IO.InvalidDataException])
     Assert-AbrRejected { Test-AbrLimit $valid (512MB - 32) } ([IO.InvalidDataException])
     $hash = (Get-FileHash $target).Hash
+    Assert-AbrExport ($hash -eq 'C1A36904A6FB37320BD9E28DDF2C8744C8CD01F81171431C8826F62351A0375F') 'v0.15.0 raster bytes'
     Save-AbrSelection $valid $target $true
     Assert-AbrExport ((Get-FileHash $target).Hash -eq $hash) 'stable sample IDs and descriptor fingerprints'
     $stop = [StopAbrExport]::new()
@@ -234,16 +272,94 @@ try {
     Save-AbrSelection @($valid[0]) $target $true
     Assert-AbrExport (([BrushViewer.AbrReader]::Read($target)).Presets.Count -eq 1) 'confirmed replacement'
     Assert-AbrExport ((Get-FileHash $bundle).Hash -eq $bundleHash) 'bundle preserved'
+    $ellipse = Join-Path $PSScriptRoot 'ellipse.kpp'
+    $forms = Join-Path $PSScriptRoot 'forms.bundle'
+    $shapes = @(Get-AbrPlans $ellipse) + @(Get-AbrPlans $forms)
+    $accepted = @($shapes | Where-Object Available)
+    Assert-AbrExport ($shapes.Count -eq 20 -and ($accepted.Name -join '/') -ceq 'Geometry/Geometry/Soft/Thin/Small') 'shape eligibility'
+    $reasons = foreach ($blocked in $shapes | Where-Object { !$_.Available }) {
+        $messages = $planType.GetField('Fields',$flags).GetValue($blocked)
+        Assert-AbrExport (!$blocked.Image -and $messages[-1].Target) 'blocked shape has reason and no preview'
+        $messages[-1].Target
+    }
+    Assert-AbrExport (@($reasons | Sort-Object -Unique).Count -ge 6) 'specific reasons for unsupported shapes'
+    $pure = Join-Path $directory.FullName 'computed.abr'
+    Test-AbrSelection $accepted $pure 5 0
+    $read = [BrushViewer.AbrReader]::Read($pure)
+    foreach ($preview in $accepted[3].Image, $read.Presets[3].Preview) {
+        $stride = $preview.PixelWidth * 4
+        $bytes = [byte[]]::new($stride * $preview.PixelHeight)
+        $preview.CopyPixels($bytes,$stride,0)
+        $middleRow = [int][Math]::Floor($preview.PixelHeight / 2)
+        Assert-AbrExport ($bytes[$middleRow * $stride + 4 * [int][Math]::Floor($preview.PixelWidth / 2) + 3] -gt 0) 'thin ellipse visible before and after export'
+    }
+    foreach ($i in 0..4) {
+        $values = @{}
+        foreach ($s in $read.Presets[$i].Settings) { $values[($s.Origin -split '[/ ]')[1]] = $field.GetValue($s) }
+        Assert-AbrExport ($values.Dmtr -eq @(64,64,64,2500,1)[$i] -and $values.Rndn -eq @(50,100,50,1,50)[$i] -and
+            $values.Hrdn -eq @(40,100,0,40,40)[$i] -and [Math]::Abs($values.Angl - @(30,30,-30,0,30)[$i]) -lt 0.1 -and
+            $values.Spcn -eq @(15,25,15,15,25)[$i]) "Krita shape parameters at $i"
+    }
+    Test-AbrSelection @($valid[0],$accepted[0],$valid[1],$accepted[1]) (Join-Path $directory.FullName 'mixed.abr') 4 1
+    $before = (Get-FileHash $pure).Hash
+    Assert-AbrRejected { Save-AbrSelection $shapes $pure $true } ([IO.InvalidDataException])
+    $stop = [StopAbrExport]::new()
+    Assert-AbrRejected { Save-AbrSelection $accepted $pure $true $stop.Source.Token $stop } ([OperationCanceledException])
+    $stop.Source.Dispose()
+    Assert-AbrExport ((Get-FileHash $pure).Hash -eq $before) 'cancelled or blocked shape export leaves target intact'
+    # Round-trip the seven valid controls used for the Krita dab measurements.
+    $controls = [BrushViewer.AbrReader]::Read((Join-Path $PSScriptRoot 'computed.abr'))
+    $kritaPlan = $app.GetType('BrushViewer.KritaPlan')
+    $outbound = $kritaPlan.GetMethod('Create',$static).Invoke($null,(,$controls.Presets))
+    $seven = [Array]::CreateInstance($kritaPlan,7)
+    [Array]::Copy($outbound,$seven,7)
+    $middle = [string](Join-Path $directory.FullName 'controls.bundle')
+    $app.GetType('BrushViewer.KritaExport').GetMethod('Save',$static).Invoke($null,@($seven,$middle,$true,$false,$none))
+    $returned = Join-Path $directory.FullName 'returned.abr'
+    Test-AbrSelection @(Get-AbrPlans $middle) $returned 7 0
+    $roundTrip = [BrushViewer.AbrReader]::Read($returned)
+    foreach ($i in 0..6) {
+        $original = $controls.Presets[$i]
+        $actual = $roundTrip.Presets[$i]
+        Assert-AbrExport ($original.Name -ceq $actual.Name) 'round-trip order'
+        foreach ($s in $original.Settings) {
+            $found = @($actual.Settings | Where-Object Origin -eq $s.Origin)
+            Assert-AbrExport ($found.Count -eq 1 -and [math]::Abs($field.GetValue($s) - $field.GetValue($found[0])) -lt 0.0001) "control $i $($s.Origin)"
+        }
+    }
     if ($SampleFolder) {
         $all = @(Get-ChildItem -LiteralPath $SampleFolder -File | Where-Object Extension -in '.kpp','.bundle' | ForEach-Object { Get-AbrPlans $_.FullName })
         Assert-AbrExport ($all.Count -eq 261) 'reference files'
-        Test-AbrSelection @($all | Where-Object Available) (Join-Path $directory.FullName 'references.abr') 44 35
+        Test-AbrSelection @($all | Where-Object Available) (Join-Path $directory.FullName 'references.abr') 68 35
+        $raster = Join-Path $directory.FullName 'ref-raster.abr'
+        Test-AbrSelection @($all | Where-Object { $_.Available -and !$planType.GetField('Computed',$flags).GetValue($_) }) $raster 44 35
+        "Reference raster SHA-256 $((Get-FileHash $raster).Hash)"
     }
     if ($Collection) {
         $batch = @(Get-AbrPlans $Collection | Where-Object Available)
-        Test-AbrSelection $batch (Join-Path $directory.FullName 'collection.abr') 190 88
+        Test-AbrSelection $batch (Join-Path $directory.FullName 'collection.abr') 217 88
+        $raster = Join-Path $directory.FullName 'batch-raster.abr'
+        Test-AbrSelection @($batch | Where-Object { !$planType.GetField('Computed',$flags).GetValue($_) }) $raster 190 88
+        "Collection raster SHA-256 $((Get-FileHash $raster).Hash)"
     }
-    foreach ($lang in 'de','en') { foreach ($theme in 'light','dark') { Test-AbrDialog $lang $theme } }
+    if ($Stress) {
+        $large = Join-Path $directory.FullName 'many.abr'
+        $many = @($accepted[3]) * 20000
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        Save-AbrSelection $many $large
+        $timer.Stop()
+        $length = (Get-Item $large).Length
+        Assert-AbrExport ($length -lt 8MB) 'compact descriptors at maximum diameter'
+        $lib = [BrushViewer.AbrReader]::Read($large)
+        Assert-AbrExport (!$lib.Warnings.Count -and $lib.Presets.Count -eq 20000 -and !$lib.Brushes.Count) '20,000 computed presets'
+        "OK 20000 shapes, $length bytes, $($timer.ElapsedMilliseconds) ms to save, process peak $([Diagnostics.Process]::GetCurrentProcess().PeakWorkingSet64) bytes"
+    }
+    foreach ($lang in 'de','en') {
+        foreach ($theme in 'light','dark') {
+            Test-AbrDialog $lang $theme 'Twin'
+            Test-AbrDialog $lang $theme 'Geometry'
+        }
+    }
 } finally {
     $ui.Shutdown()
     $sha.Dispose()

@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**30 December 2026** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.15.0 notes](v0.15.0.md#english)
+**31 December 2026** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.15.0 notes](v0.15.0.md#english)
 
 **Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. For **3.3a and 3.3a.1**, raster tips and computed shapes were tested locally in Krita on Windows. The numbers identify development steps. Releases are planned separately.
 
@@ -25,7 +25,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.3a.3 · Textures | [Implemented and tested locally](krita-export.en.md) | Resolved 118 pattern references. Verified preview, PNG export and texture effects in Krita. Direct Photoshop comparison pending. |
 | 3.3a.4 · Dual brushes | [Implemented and tested locally](krita-export.en.md) | 142 masking brushes, including 84 with a texture. Seven modes tested, with a fallback for linear height. One high-scatter case produces mostly blank strokes. Photoshop comparison and physical pen test pending. |
 | 3.3a.5 · Final verification | [Technical checks complete, hands-on checks pending](krita-export.en.md) | Automated dialog import and restart with 292 presets. Five tests per control brush across 75 presets in two runs. Manual import, physical pen and Photoshop comparison pending. |
-| 3.3b · Krita → Photoshop | In progress | Verify modern ABR output in stages. Import and painting tests in Photoshop are pending. |
+| 3.3b · Krita → Photoshop | In progress | Current step [3.3b.2 · Computed tips](abr-export.en.md). Import and painting tests in Photoshop are pending. |
 | 3.3b.1 · Raster tips and basic presets | [Experimental, tested locally](abr-export.en.md) | ABR 6.2 with names, masks, spacing, size and angle. Two readers confirmed 44 presets with 35 masks and 190 return conversions with 88 masks. Painting behavior remains unverified. |
 | 4 · Windows Explorer | Planned | Provide a separate, optional preview extension for `.abr` and `.brushset`. The portable EXE continues to work without the extension. |
 | 5 · Visual library | Planned | Add a cached thumbnail grid, history, combined filters and saved searches. Select results across files to tag, compare and add to a pack together. |
@@ -47,6 +47,8 @@ Steps 3.1 and 3.2 share the same acceptance criteria.
 **3.2a** brings together the findings from both imports. The shared model distinguishes sources, presets, previews, image resources, references and settings. Two ABR presets sharing a mask retain their own names, readable settings and favorites. The existing tip view remains available. Users can resolve ambiguous matches themselves.
 
 **3.3** adds native output formats. Before saving, FX shows which values such as spacing, pressure and grain each conversion preserves, approximates, omits or fails to recognize. The display distinguishes source values, fallbacks and simulated previews. The test report records whether import and drawing in the target application succeeded or are still pending.
+
+**3.3b.2 · Computed tips** is implemented as an experimental feature in the development build and tested locally. Support for 24 additional round and elliptical Krita pixel brushes brings coverage to 68 of 261 presets. All 217 basic presets were read on the return trip. Hardness is approximate. Photoshop import and painting remain unverified.
 
 ## Ideas for later selection tools
 

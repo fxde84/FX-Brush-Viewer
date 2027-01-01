@@ -121,8 +121,12 @@ namespace BrushViewer
 
         private void UpdateNotice()
         {
-            Get<TextBlock>("Notice").Text = (largeSelection ? AppText.Get("ConvertTooBig") + " " : "") +
-                AppText.Get(toPhotoshop ? "AbrNotice" : Get<CheckBox>("UseMask").IsChecked == true ? "ConvertMaskNotice" : "ConvertNotice");
+            var abr = rows.SelectedItem as AbrPlan;
+            string notice = Get<CheckBox>("UseMask").IsChecked == true ? "ConvertMaskNotice" : "ConvertNotice";
+            if (abr != null)
+                notice = !abr.Available ? "AbrBlockedNotice" : abr.Computed ? "AbrShapeNotice" : "AbrNotice";
+            else if (toPhotoshop) notice = "AbrNotice";
+            Get<TextBlock>("Notice").Text = (largeSelection ? AppText.Get("ConvertTooBig") + " " : "") + AppText.Get(notice);
         }
 
         private void Update(bool changed = true)
