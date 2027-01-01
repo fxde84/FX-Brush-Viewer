@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**1 January 2027** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.17.0 notes](v0.17.0.md#english)
+**1 January 2027** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.17.1 notes](v0.17.1.md#english)
 
 **Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. For **3.3a and 3.3a.1**, raster tips and computed shapes were tested locally in Krita on Windows. The numbers identify development steps. Releases are planned separately.
 

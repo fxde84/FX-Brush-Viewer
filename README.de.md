@@ -6,7 +6,7 @@
 
 ## Download
 
-[Neu in v0.17.0 und Hinweise zum Umstieg](docs/v0.17.0.md#deutsch)
+[Neu in v0.17.1 und Hinweise zum Umstieg](docs/v0.17.1.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/FX-Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Update von v0.15.0 oder v0.16.0.** Wähle **Über → Nach Updates suchen**.
+**Update von v0.15.0 bis v0.17.0.** Speichere zuerst dein Pack als Projekt. Wähle dann **Über → Nach Updates suchen**.
 
 **Bis einschließlich v0.14.0** kann FX das Update wegen der alten GitHub-Adresse übersehen. Speichere dein Pack, schließe FX, sichere die bisherige EXE und ersetze sie einmal von Hand durch den [Windows-Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe nach dem Start die Version unter **Über**.
 
@@ -32,11 +32,11 @@ Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert de
 
 ![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
 
-*Beispiel mit simulierter Update-Antwort für v0.17.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
+*Beispiel mit simulierter Update-Antwort für v0.17.1. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.17.0.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.17.1.
 
 ### Hell
 
