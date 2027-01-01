@@ -115,30 +115,36 @@ function Test-About {
             Assert-Test ($dialog.Title -ceq $title) 'localized dialog title'
             Assert-Test ($dialog.FindName('Current').Text -ceq $version) 'running version'
             $history = $dialog.FindName('History').Children
-            Assert-Test ($history.Count -ge 34 -and $history[0].Text -ceq "v$version" -and
-                $history[2].Text -ceq 'v0.15.0' -and $history[4].Text -ceq 'v0.14.0' -and $history[6].Text -ceq 'v0.13.0' -and $history[8].Text -ceq 'v0.12.0' -and $history[10].Text -ceq 'v0.11.0' -and $history[12].Text -ceq 'v0.10.0' -and $history[14].Text -ceq 'v0.9.0' -and $history[16].Text -ceq 'v0.8.0' -and
-                $history[18].Text -ceq 'v0.7.0' -and $history[20].Text -ceq 'v0.6.0') 'offline release history'
-            Assert-Test ($history[1].Text -match $(if ($english) { 'Experimental ABR.*round and elliptical Krita.*simulates.*Photoshop.*unverified' }
+            Assert-Test ($history.Count -ge 36 -and $history[0].Text -ceq "v$version") 'offline release history'
+            $notes = @{}
+            for ($minor = 17; $minor -ge 6; $minor--) {
+                $index = 2 * (17 - $minor)
+                Assert-Test ($history[$index].Text -ceq "v0.$minor.0") "history order for $minor"
+                $notes[$minor] = $history[$index + 1]
+            }
+            Assert-Test ($notes[17].Text -match $(if ($english) { 'Experimental ABR.*Krita.*pen pressure.*size and opacity.*angle jitter.*Photoshop.*unverified' }
+                else { 'experimentelle ABR.*Krita.*Stiftdruck.*Deckkraft.*Winkelvariation.*Photoshop.*ungepr' })) 'localized ABR dynamics notes'
+            Assert-Test ($notes[16].Text -match $(if ($english) { 'Experimental ABR.*round and elliptical Krita.*simulates.*Photoshop.*unverified' }
                 else { 'experimentelle ABR.*runde und elliptische Krita.*simuliert.*Photoshop.*ungepr' })) 'localized computed ABR export notes'
-            Assert-Test ($history[3].Text -match $(if ($english) { 'Experimental ABR.*Photoshop.*unverified.*Update.*GitHub' }
+            Assert-Test ($notes[15].Text -match $(if ($english) { 'Experimental ABR.*Photoshop.*unverified.*Update.*GitHub' }
                 else { 'Experimenteller ABR.*Photoshop.*ungepr.*Update.*GitHub' })) 'localized experimental ABR and update notes'
-            Assert-Test ($history[5].Text -match 'Photoshop.*Krita' -and
-                $history[5].Text -match $(if ($english) { 'dual brushes.*mask' } else { 'Doppelpinsel.*Maske' })) 'localized dual brush notes'
-            Assert-Test ($history[7].Text -match 'Photoshop.*PNG.*Krita' -and
-                $history[7].Text -match $(if ($english) { 'textures' } else { 'Texturen' })) 'localized texture notes'
-            Assert-Test ($history[9].Text -match 'Krita' -and
-                $history[9].Text -match $(if ($english) { 'scatter.*pressure' } else { 'Streuung.*Stiftdruck' })) 'localized dynamics notes'
-            Assert-Test ($history[11].Text -match 'ABR.*Esc' -and
-                $history[11].Text -match $(if ($english) { 'browse' } else { 'Pinselspitzen' })) 'localized large ABR notes'
-            Assert-Test ($history[13].Text -match 'Photoshop.*Krita' -and
-                $history[13].Text -match $(if ($english) { 'elliptical' } else { 'elliptische' })) 'localized computed tips'
-            Assert-Test ($history[15].Text -match 'Photoshop.*Krita' -and
-                $history[15].Text -match $(if ($english) { 'limitations' } else { "Einschr$([char]0xE4)nkungen" })) 'localized conversion notes'
-            Assert-Test ($history[17].Text -match 'Clip Studio Paint.*Krita.*Photoshop' -and
-                $history[17].Text -match $(if ($english) { 'share a mask' } else { 'derselben Maske' })) 'localized preset notes'
-            Assert-Test ($history[19].Text -match $(if ($english) { 'favorites' } else { 'Favoriten' })) 'localized library notes'
+            Assert-Test ($notes[14].Text -match 'Photoshop.*Krita' -and
+                $notes[14].Text -match $(if ($english) { 'dual brushes.*mask' } else { 'Doppelpinsel.*Maske' })) 'localized dual brush notes'
+            Assert-Test ($notes[13].Text -match 'Photoshop.*PNG.*Krita' -and
+                $notes[13].Text -match $(if ($english) { 'textures' } else { 'Texturen' })) 'localized texture notes'
+            Assert-Test ($notes[12].Text -match 'Krita' -and
+                $notes[12].Text -match $(if ($english) { 'scatter.*pressure' } else { 'Streuung.*Stiftdruck' })) 'localized dynamics notes'
+            Assert-Test ($notes[11].Text -match 'ABR.*Esc' -and
+                $notes[11].Text -match $(if ($english) { 'browse' } else { 'Pinselspitzen' })) 'localized large ABR notes'
+            Assert-Test ($notes[10].Text -match 'Photoshop.*Krita' -and
+                $notes[10].Text -match $(if ($english) { 'elliptical' } else { 'elliptische' })) 'localized computed tips'
+            Assert-Test ($notes[9].Text -match 'Photoshop.*Krita' -and
+                $notes[9].Text -match $(if ($english) { 'limitations' } else { "Einschr$([char]0xE4)nkungen" })) 'localized conversion notes'
+            Assert-Test ($notes[8].Text -match 'Clip Studio Paint.*Krita.*Photoshop' -and
+                $notes[8].Text -match $(if ($english) { 'share a mask' } else { 'derselben Maske' })) 'localized preset notes'
+            Assert-Test ($notes[7].Text -match $(if ($english) { 'favorites' } else { 'Favoriten' })) 'localized library notes'
             $pattern = if ($english) { 'Compare two' } else { 'Vergleiche zwei' }
-            Assert-Test ($history[21].Text -match $pattern) 'localized notes'
+            Assert-Test ($notes[6].Text -match $pattern) 'localized notes'
             $check = $dialog.FindName('Check')
             Assert-Test ($check.IsEnabled -and $handler.Calls -eq 1) 'reuse startup result'
             if ($name -eq 'same release') {
@@ -241,7 +247,7 @@ function Test-Startup([string] $name, [string] $runningVersion, [string] $langua
 try {
     $info = (Get-Item -LiteralPath $executable).VersionInfo
     $manifest = [xml](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\src\app.manifest'))
-    Assert-Test ($info.ProductVersion -ceq '0.16.0' -and $info.FileVersion -ceq '0.16.0.0' -and
+    Assert-Test ($info.ProductVersion -ceq '0.17.0' -and $info.FileVersion -ceq '0.17.0.0' -and
         $assembly.GetName().Version.ToString() -ceq $info.FileVersion -and
         $manifest.assembly.assemblyIdentity.version -ceq $info.FileVersion) 'release metadata and manifest'
     Test-VersionOrder '0.7.0' 'v0.8.0' newer
@@ -280,6 +286,10 @@ try {
     Test-VersionOrder '0.16.0' 'v0.16.0' same
     Test-VersionOrder '0.16.0' 'v0.16.1' newer
     Test-VersionOrder '0.16.0' 'v0.17.0' newer
+    Test-VersionOrder '0.17.0' 'v0.16.0' older
+    Test-VersionOrder '0.17.0' 'v0.17.0' same
+    Test-VersionOrder '0.17.0' 'v0.17.1' newer
+    Test-VersionOrder '0.17.0' 'v0.18.0' newer
     Test-VersionOrder '0.19.0' 'v0.20.0' newer
     Test-VersionOrder '0.99.0' 'v1.0.0' newer
     Test-VersionOrder '0.8.0+build' 'v0.8.0' same

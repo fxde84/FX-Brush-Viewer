@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**1 January 2027** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.16.0 notes](v0.16.0.md#english)
+**1 January 2027** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.17.0 notes](v0.17.0.md#english)
 
 **Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. For **3.3a and 3.3a.1**, raster tips and computed shapes were tested locally in Krita on Windows. The numbers identify development steps. Releases are planned separately.
 
@@ -28,7 +28,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.3b · Krita → Photoshop | In progress | Current step [3.3b.3 · Pressure and jitter](abr-export.en.md). Import and painting tests in Photoshop are pending. |
 | 3.3b.1 · Raster tips and basic presets | [Experimental, tested locally](abr-export.en.md) | ABR 6.2 with names, masks, spacing, size and angle. Two readers confirmed 44 presets with 35 masks and 190 return conversions with 88 masks. Painting behavior remains unverified. |
 | 3.3b.2 · Computed tips | [Experimental from v0.16.0](abr-export.en.md) | Save circles and ellipses alongside raster tips. |
-| 3.3b.3 · Pressure and jitter | [Implemented and tested locally](abr-export.en.md) | 20 of the 68 eligible reference presets gain pressure or jitter. Two readers confirmed the values. Scattering is separate and painting in Photoshop remains unverified. |
+| 3.3b.3 · Pressure and jitter | [Experimental from v0.17.0, tested locally](abr-export.en.md) | 20 of the 68 eligible reference presets gain pressure or jitter. Two readers confirmed the values. Scattering is separate and painting in Photoshop remains unverified. |
 | 3.3c · Clip Studio Paint | Planned | First assess which directions are feasible for converting SUT brushes. Compare tips, textures and settings, then draw a test stroke in the target application. |
 | 3.3d · Procreate | Planned | Check which tips, grain images and settings can transfer between Procreate and other formats. Test import and painting in Procreate on iPad. |
 | 3.3e · Other native output formats | Planned | Check which brush resources and settings each additional format supports. Open and test a sample preset in the target application. |

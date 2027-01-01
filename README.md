@@ -6,7 +6,7 @@ Open brushes from Photoshop, Clip Studio Paint, Krita, Procreate and GIMP on Win
 
 ## Download
 
-[What’s new in v0.16.0 and how to upgrade](docs/v0.16.0.md#english)
+[What’s new in v0.17.0 and how to upgrade](docs/v0.17.0.md#english)
 
 **[Download FX Brush Viewer for Windows](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/FX-Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 and v0.6.0, **Open download** in the startup notice opens the page for
 
 ### Version and updates from v0.7.0
 
-**Updating from v0.15.0.** Choose **About → Check for updates**.
+**Updating from v0.15.0 or v0.16.0.** Choose **About → Check for updates**.
 
 **Versions through v0.14.0** may miss the update because they use the old GitHub address. Save your pack, close FX, back up your EXE and replace it manually with the [Windows download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Restart FX and check the version under **About**.
 
@@ -32,13 +32,13 @@ The folder must be writable. If there is no verifiable EXE or replacement fails,
 
 ![About FX Brush Viewer with the running version, update check and version history](docs/screenshots/ueber.png)
 
-*Example with a simulated update response for v0.16.0. The latest stable version depends on the most recent GitHub release.*
+*Example with a simulated update response for v0.17.0. The latest stable version depends on the most recent GitHub release.*
 
 <a id="atelier-oberfläche"></a>
 
 ## Atelier interface
 
-Both gallery views show the same nine brush tips in FX Brush Viewer v0.16.0. The light theme example uses German names and the dark theme example uses English names.
+Both gallery views show the same nine brush tips in FX Brush Viewer v0.17.0. The light theme example uses German names and the dark theme example uses English names.
 
 <a id="hell"></a>
 
@@ -107,7 +107,7 @@ The FX stroke preview continues to use its own settings. [ABR tests, limitations
 
 Supported tips include single-channel GBR masks and opaque grayscale PNGs at 8 bits. Scattering, textures and masking brushes are omitted. **Import and painting in Photoshop remain unverified.** [Verification and limits](docs/abr-export.en.md)
 
-**Dynamics in the development build.** For pixel brushes, FX can approximate linear pen pressure for size and opacity with minimum values, plus simple size and angle jitter. Check the settings for each preset. Combined sensors and multi-point pressure curves are omitted. The preview shows only the tip.
+**Dynamics from v0.17.0.** For pixel brushes, FX can approximate linear pen pressure for size and opacity with minimum values, plus simple size and angle jitter. Check the settings for each preset. Combined sensors and multi-point pressure curves are omitted. The preview shows only the tip.
 
 **From v0.16.0.** You can save standard round and elliptical Krita pixel brush tips alongside raster tips. FX simulates the computed shapes and approximates hardness from fade. Automatic spacing defaults to 25%.
 
