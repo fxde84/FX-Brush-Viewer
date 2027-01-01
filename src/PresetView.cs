@@ -228,32 +228,44 @@ namespace BrushViewer
             finally { finish(); }
         }
 
-        internal async Task Export()
+        internal Task Export()
+        {
+            return ExportSet(title =>
+            {
+                var dialog = Destination(AppText.Get("PcExport"), title, ".brushset");
+                return dialog.ShowDialog(owner) == true ? dialog.FileName : null;
+            });
+        }
+
+        private async Task ExportSet(Func<string, string> choosePath)
         {
             if (!hasProcreate || !Get<Button>("Export").IsEnabled || !view.IsEnabled) return;
             string title = name.Text.Trim();
             var selection = chosen.ToArray();
             string prepared = null;
+            string outcome = AppText.Get("OperationCanceled");
             begin();
             try
             {
                 status(AppText.Get("PcPreparing"));
                 prepared = await Task.Run(() => ProcreateSet.Prepare(selection, title));
                 if (closing()) return;
-                var dialog = Destination(AppText.Get("PcExport"), title, ".brushset");
-                if (dialog.ShowDialog(owner) != true) { status(AppText.Get("OperationCanceled")); return; }
-                string target = dialog.FileName;
+                string target = choosePath(title);
+                if (target == null) { status(outcome); return; }
                 bool overwrite = File.Exists(target);
                 await Task.Run(() => BrushImages.SaveOutput(target, overwrite, output =>
                 {
                     using (var input = File.OpenRead(prepared)) input.CopyTo(output);
                 }));
-                status(target);
+                outcome = target;
+                status(outcome);
             }
-            catch (Exception ex) { Report(ex); }
+            catch (Exception ex) { outcome = AppText.Get("OperationFailed"); Report(ex); }
             finally
             {
                 try { if (prepared != null) File.Delete(prepared); }
+                catch (IOException ex) { status(AppText.Get("PcCleanupFailed", outcome, ex.Message)); }
+                catch (UnauthorizedAccessException ex) { status(AppText.Get("PcCleanupFailed", outcome, ex.Message)); }
                 finally { finish(); }
             }
         }

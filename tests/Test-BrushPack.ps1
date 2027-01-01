@@ -202,6 +202,50 @@ try {
     Assert-Test ($add.Invoke($freshPack, (,$entries)) -eq 0 -and $color.Name -eq 'Tinte') 'reloaded tips deduplicate and rename leaves source alone'
     Write-Output 'OK: portable pack project restores embedded pixels, order, custom names and export settings.'
 
+    $previousHash = (Get-FileHash $projectPath).Hash
+    $cancel = [Threading.CancellationTokenSource]::new()
+    try {
+        $stopped = $false
+        try {
+            $projectType.GetMethod('Save',$instance).Invoke($project,@($projectPath.PSObject.BaseObject,$true,
+                $cancel.Token,[CancelPackAfterFirstTip]::new($cancel)))
+        } catch {
+            if ($_.Exception.GetBaseException() -isnot [OperationCanceledException]) { throw }
+            $stopped = $true
+        }
+        Assert-Test ($stopped -and (Get-FileHash $projectPath).Hash -eq $previousHash -and
+            [IO.Directory]::GetFiles($directory,'*.tmp').Length -eq 0) 'cancelled project keeps old file and removes partial output'
+    } finally { $cancel.Dispose() }
+
+    foreach ($damage in 'truncated','missing-tip','duplicate','missing-manifest') {
+        $bad = Join-Path $directory "$damage.fxbrushpack"
+        if ($damage -eq 'truncated') {
+            [IO.File]::WriteAllBytes($bad,[IO.File]::ReadAllBytes($projectPath)[0..40])
+        } else {
+            [IO.File]::Copy($projectPath,$bad)
+            $stream = [IO.File]::Open($bad,'Open','ReadWrite')
+            try {
+                $zip = [IO.Compression.ZipArchive]::new($stream,'Update')
+                try {
+                    if ($damage -eq 'missing-tip') { $zip.GetEntry('tips/00001.bin').Delete() }
+                    if ($damage -eq 'duplicate') { $null = $zip.CreateEntry('manifest.json') }
+                    if ($damage -eq 'missing-manifest') { $zip.GetEntry('manifest.json').Delete() }
+                } finally { $zip.Dispose() }
+            } finally { $stream.Dispose() }
+        }
+        $rejected = $false
+        try {
+            $candidate = $projectType.GetMethod('Read',$static).Invoke($null,@($bad.PSObject.BaseObject,[Threading.CancellationToken]::None))
+            $packType.GetMethod('Load',$instance).Invoke($freshPack,@($candidate,$bad.PSObject.BaseObject))
+        } catch {
+            if ($_.Exception.GetBaseException() -isnot [IO.InvalidDataException]) { throw }
+            $rejected = $true
+        }
+        Assert-Test ($rejected -and $packType.GetProperty('ProjectPath',$instance).GetValue($freshPack) -eq $projectPath -and
+            $packType.GetField('Items',$instance).GetValue($freshPack)[0] -eq $loadedItems[0]) "old pack survives $damage"
+    }
+    Write-Output 'OK: cancelled project save and four damaged project files.'
+
     # Reimport the same original pixels through two independent file readers.
     $originalAbr = Join-Path $directory 'Original.abr'
     $originalPng = Join-Path $directory 'Raster.png'

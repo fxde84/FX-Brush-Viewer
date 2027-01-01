@@ -125,7 +125,7 @@ namespace BrushViewer
                 if (writing == null) return;
                 e.Cancel = true;
                 closeRequested = true;
-                writing.Cancel();
+                Get<TextBlock>("PackStatus").Text = AppText.Get("PackWaitForCompletion");
             };
             UpdateControls();
         }
@@ -166,7 +166,7 @@ namespace BrushViewer
             bool validResolution = resolution.UpdateNote(count == 1 ? pack.Items[0].Tip : null);
             Get<Button>("PackExportButton").IsEnabled = count > 0 && !busy && validFormat && validResolution;
             Get<Button>("PackSheetButton").IsEnabled = count > 0 && !busy;
-            Get<Button>("PackProjectSave").IsEnabled = !busy && (count > 0 || pack.ProjectPath != null);
+            Get<Button>("PackProjectSave").IsEnabled = !busy && (count > 0 || pack.ProjectPath != null || pack.IsDirty);
             Get<Button>("PackProjectOpen").IsEnabled = !busy;
             name.IsEnabled = Get<Button>("PackFormatButton").IsEnabled = Get<TextBox>("ResolutionInput").IsEnabled =
                 Get<Button>("ResolutionPresets").IsEnabled = list.IsEnabled = !busy;
@@ -216,7 +216,7 @@ namespace BrushViewer
 
         private string PackTitle { get { return String.IsNullOrWhiteSpace(pack.Name) ? AppText.Get("DefaultPackName") : pack.Name.Trim(); } }
 
-        private string ChooseDestination(string title, string name, string extension, string filter, out bool overwrite)
+        private static string ChooseDestination(Window window, string title, string name, string extension, string filter, out bool overwrite)
         {
             var dialog = new SaveFileDialog
             {
@@ -246,7 +246,7 @@ namespace BrushViewer
             var tips = pack.Items.Select(item => item.Tip).ToArray();
             string title = PackTitle;
             bool overwrite;
-            string path = ChooseDestination(AppText.Get("ExportPackDialog"), BrushImages.SafeName(title) + choice.Extension,
+            string path = ChooseDestination(window, AppText.Get("ExportPackDialog"), BrushImages.SafeName(title) + choice.Extension,
                 choice.Extension, choice.Label + "|*" + choice.Extension, out overwrite);
             if (path == null) return;
             await RunOperation(AppText.Get("PackExportAction"), AppText.Get("PackExporting"), tips.Length, async (cancel, progress) =>
@@ -264,7 +264,7 @@ namespace BrushViewer
             bool multiple = PackPreviewSheet.Pages(tips.Length) > 1;
             string extension = multiple ? ".zip" : ".png";
             bool overwrite;
-            string path = ChooseDestination(AppText.Get("ExportPreviewSheet"), BrushImages.SafeName(title + " - " + AppText.Get("Preview")) + extension,
+            string path = ChooseDestination(window, AppText.Get("ExportPreviewSheet"), BrushImages.SafeName(title + " - " + AppText.Get("Preview")) + extension,
                 extension, multiple ? AppText.Get("SheetZipLabel") + "|*.zip" : AppText.Get("SheetPngLabel") + "|*.png", out overwrite);
             if (path == null) return;
             await RunOperation(AppText.Get("SheetExportAction"), AppText.Get("SheetExporting"), tips.Length, async (cancel, progress) =>
@@ -274,12 +274,18 @@ namespace BrushViewer
             });
         }
 
+        internal static string ChooseProjectDestination(Window owner, BrushPack pack, out bool overwrite)
+        {
+            string title = String.IsNullOrWhiteSpace(pack.Name) ? AppText.Get("DefaultPackName") : pack.Name.Trim();
+            string suggested = pack.ProjectPath ?? BrushImages.SafeName(title) + PackProject.Extension;
+            return ChooseDestination(owner, AppText.Get("SavePackProject"), suggested, PackProject.Extension, PackProject.Filter, out overwrite);
+        }
+
         private async Task SaveProject()
         {
             if (writing != null) return;
             bool overwrite;
-            string suggested = pack.ProjectPath ?? BrushImages.SafeName(PackTitle) + PackProject.Extension;
-            string path = ChooseDestination(AppText.Get("SavePackProject"), suggested, PackProject.Extension, PackProject.Filter, out overwrite);
+            string path = ChooseProjectDestination(window, pack, out overwrite);
             if (path == null) return;
             var project = new PackProject(pack);
             await RunOperation(AppText.Get("SaveProject"), AppText.Get("ProjectSaving"), project.Items.Length, async (cancel, progress) =>
@@ -327,12 +333,14 @@ namespace BrushViewer
             status.ToolTip = null;
             IProgress<int> progress = new Progress<int>(count =>
             {
-                if (writing == cancel) status.Text = AppText.Get("PackProgress", count, total);
+                if (writing == cancel && !closeRequested) status.Text = AppText.Get("PackProgress", count, total);
             });
             UpdateControls();
+            bool completed = false;
             try
             {
                 string destination = await work(cancel.Token, progress);
+                completed = true;
                 status.Text = AppText.Get("PackOperationDone", Path.GetFileName(destination));
                 status.ToolTip = destination;
             }
@@ -340,13 +348,15 @@ namespace BrushViewer
             catch (Exception ex)
             {
                 status.Text = AppText.Get("OperationFailed");
-                if (!closeRequested) MessageBox.Show(window, ex.GetBaseException().Message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(window, ex.GetBaseException().Message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally
             {
                 writing = null;
                 cancel.Dispose();
-                if (closeRequested) window.Close();
+                bool close = closeRequested && completed;
+                closeRequested = false;
+                if (close) window.Close();
                 else UpdateControls();
             }
         }

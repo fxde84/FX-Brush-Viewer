@@ -175,6 +175,8 @@ You can sort the gallery by name or image size. Marks persist when you search, f
 Use **Add to pack** for the current tip or **Add marked to pack** for several tips at once. Open more files to add to your selection. In **My Pack**, you can rename, reorder and remove tips. When two or more entries have identical dimensions and pixels, each row names another matching tip. You can select and export each preset separately.
 
 - **Save project** stores an editable `.fxbrushpack` with the tips at their original sizes, their order and the export settings. **Open project** restores the pack even if the source files are unavailable.
+- When you quit, FX asks whether to save changes to your pack. **Save project** opens the file picker. **Discard** quits without saving. **Cancel** keeps your pack open. This also applies if you removed the last tip from an existing project.
+- If you close the pack window during a save or export, FX waits for it to finish. If the operation fails or you click **Cancel**, the window stays open and shows a message.
 - **Export preview sheet** creates a numbered PNG overview with names and original dimensions. Packs with more than 60 tips produce a ZIP containing several PNG pages.
 - **Export pack** writes files for use in other programs. Choose the pack format and the resolution.
 
@@ -238,6 +240,7 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalo
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Update.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-PortableUpdate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushPack.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-PackClose.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 ```
 

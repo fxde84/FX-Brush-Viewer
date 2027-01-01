@@ -149,7 +149,8 @@ namespace BrushViewer
         private List<BrushEntry> visible = new List<BrushEntry>();
         private List<GalleryRow> rows = new List<GalleryRow>();
         private readonly List<ImportNote> warnings = new List<ImportNote>();
-        private bool busy, loadingControls, closed, exporting, closeAfterExport;
+        private bool busy, loadingControls, closed, exporting, addingToPack, closeWhenReady;
+        private readonly Func<bool> confirmPackClose;
         private CancellationTokenSource batchCancel;
         private readonly ReleaseUpdateChecker updateChecker;
         private readonly Action<Uri> openRelease;
@@ -232,7 +233,7 @@ namespace BrushViewer
                 if (tile != null) { Select(tile.DataContext as BrushEntry, false); Inspect(); e.Handled = true; }
             };
             presetView = new PresetView(Window, delegate { presetView.Active = false; UpdateLibrary(); }, ClearLibrary,
-                BeginExport, FinishExport, () => closeAfterExport || closed, Status);
+                BeginExport, FinishExport, () => closeWhenReady || closed, Status);
             Get<Button>("ProcreateViewButton").Click += delegate { presetView.Active = true; UpdateLibrary(); };
             Get<Button>("CatalogButton").Click += async delegate { await BrowseCatalog(); };
             Get<Button>("DropCatalogButton").Click += async delegate { await BrowseCatalog(); };
@@ -265,13 +266,19 @@ namespace BrushViewer
                 else SystemCommands.MaximizeWindow(Window);
             };
             Get<Button>("CloseButton").Click += delegate { Window.Close(); };
+            confirmPackClose = () => new PackCloseDialog(Window, pack).ShowDialog();
             Window.Closing += delegate(object sender, CancelEventArgs e)
             {
-                if (!exporting) return;
-                e.Cancel = true;
-                closeAfterExport = true;
-                if (batchCancel != null) batchCancel.Cancel();
-                Status(AppText.Get("CloseAfterSave"));
+                // Finish pending pack additions before taking the snapshot for a close-time save.
+                if (exporting || addingToPack)
+                {
+                    e.Cancel = true;
+                    closeWhenReady = true;
+                    if (exporting && batchCancel != null) batchCancel.Cancel();
+                    Status(AppText.Get(exporting ? "CloseAfterSave" : "ReadingBrushes"));
+                    return;
+                }
+                if (pack.IsDirty && !e.Cancel) e.Cancel = !confirmPackClose();
             };
             Window.Closed += delegate
             {
@@ -307,7 +314,7 @@ namespace BrushViewer
         private void ShowAbout(object sender, RoutedEventArgs e)
         {
             var about = new AboutWindow(Window, latestCheck, CheckLatestAsync,
-                openRelease ?? OpenReleasePage, pack.IsDirty && pack.Items.Count > 0);
+                openRelease ?? OpenReleasePage, pack.IsDirty);
             if (about.ShowDialog()) Window.Close();
         }
 
@@ -790,6 +797,7 @@ namespace BrushViewer
                 var items = pack.Prepare(tips);
                 if (items.Length > 1 && items.Any(item => item.Tip.MaskSource != null))
                 {
+                    addingToPack = true;
                     var cancel = batchCancel = new CancellationTokenSource();
                     SetBusy(true);
                     Get<Button>("CancelButton").Visibility = Visibility.Visible;
@@ -820,6 +828,11 @@ namespace BrushViewer
             {
                 if (closed) return;
                 MessageBox.Show(Window, ex.Message, AppText.Get("OwnBrushPack"), MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            finally
+            {
+                addingToPack = false;
+                CompletePendingClose();
             }
         }
 
@@ -1006,7 +1019,14 @@ namespace BrushViewer
             exporting = false;
             if (closed) return;
             SetBusy(false);
-            if (closeAfterExport) Window.Close();
+            CompletePendingClose();
+        }
+
+        private void CompletePendingClose()
+        {
+            if (!closeWhenReady || closed) return;
+            closeWhenReady = false;
+            Window.Close();
         }
 
         private string FormatTitle(BrushImageFormat format) { return (string)formats[(int)format].Content; }

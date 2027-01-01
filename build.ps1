@@ -30,6 +30,7 @@ try {
         '/resource:src\PresetView.xaml,BrushViewer.PresetView.xaml',
         '/resource:src\CatalogWindow.xaml,BrushViewer.CatalogWindow.xaml',
         '/resource:src\PackWindow.xaml,BrushViewer.PackWindow.xaml',
+        '/resource:src\PackCloseDialog.xaml,BrushViewer.PackCloseDialog.xaml',
         '/resource:src\PngImportWindow.xaml,BrushViewer.PngImportWindow.xaml',
         '/resource:src\StrokeComparison.xaml,BrushViewer.StrokeComparison.xaml',
         '/resource:src\ImportNotes.xaml,BrushViewer.ImportNotes.xaml',

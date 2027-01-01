@@ -165,6 +165,8 @@ Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen blei
 Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Im Fenster **Eigenes Pack** kannst du Spitzen umbenennen, verschieben und entfernen. Haben mehrere Einträge dieselben Maße und Pixel, nennt jede Zeile eine andere passende Spitze. Du kannst jedes Preset einzeln auswählen und exportieren.
 
 - **Projekt speichern** legt eine bearbeitbare `.fxbrushpack`-Datei mit den eingebetteten Spitzen in ihrer jeweiligen Größe, ihrer Reihenfolge und den Exportvorgaben an. Über **Projekt öffnen** kannst du sie auch ohne die Quelldateien weiterbearbeiten.
+- Beim Beenden fragt FX, ob du Änderungen am Pack speichern möchtest. **Projekt speichern** öffnet die Dateiauswahl. **Verwerfen** beendet FX ohne Speichern. **Abbrechen** lässt das Pack geöffnet. Das gilt auch, wenn du die letzte Spitze aus einem bestehenden Projekt entfernt hast.
+- Schließt du das Packfenster während des Speicherns oder Exportierens, wartet FX auf den Abschluss. Bei einem Fehler oder nach einem Klick auf **Abbrechen** bleibt das Fenster mit einem Hinweis geöffnet.
 - **Vorschaubogen exportieren** erstellt eine nummerierte PNG-Übersicht mit Namen und Originalgrößen. Für mehr als 60 Spitzen enthält ein ZIP mehrere PNG-Seiten.
 - **Pack exportieren** erzeugt die Dateien für andere Programme. Dafür kannst du Format und Auflösung wählen.
 
@@ -224,6 +226,7 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalo
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Update.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-PortableUpdate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushPack.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-PackClose.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 ```
 

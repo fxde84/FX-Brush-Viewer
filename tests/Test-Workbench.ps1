@@ -632,6 +632,7 @@ try {
     [void][IO.Directory]::CreateDirectory($appearanceDirectory)
     [IO.File]::WriteAllText($languagePath, 'de')
     $bench = $constructor.Invoke($appearanceArguments)
+    [BrushViewer.Workbench].GetField('confirmPackClose',$flags).SetValue($bench,[Func[bool]]{ $true })
     $window = $bench.Window
     $root = $window.Content
     $gallery = $window.FindName('Gallery')
