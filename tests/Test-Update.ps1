@@ -115,10 +115,12 @@ function Test-About {
             Assert-Test ($dialog.Title -ceq $title) 'localized dialog title'
             Assert-Test ($dialog.FindName('Current').Text -ceq $version) 'running version'
             $history = $dialog.FindName('History').Children
-            Assert-Test ($history.Count -ge 36 -and $history[0].Text -ceq "v$version") 'offline release history'
+            Assert-Test ($history.Count -ge 38 -and $history[0].Text -ceq "v$version") 'offline release history'
+            Assert-Test ($history[1].Text -match $(if ($english) { 'quit.*save.*pack.*Krita.*Procreate.*512 MiB.*GIH.*SUT' }
+                else { 'Beenden.*Pack speichern.*Krita.*Procreate.*512 MiB.*GIH.*SUT' })) 'localized pack and import fixes'
             $notes = @{}
             for ($minor = 17; $minor -ge 6; $minor--) {
-                $index = 2 * (17 - $minor)
+                $index = 2 + 2 * (17 - $minor)
                 Assert-Test ($history[$index].Text -ceq "v0.$minor.0") "history order for $minor"
                 $notes[$minor] = $history[$index + 1]
             }
@@ -247,7 +249,7 @@ function Test-Startup([string] $name, [string] $runningVersion, [string] $langua
 try {
     $info = (Get-Item -LiteralPath $executable).VersionInfo
     $manifest = [xml](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\src\app.manifest'))
-    Assert-Test ($info.ProductVersion -ceq '0.17.0' -and $info.FileVersion -ceq '0.17.0.0' -and
+    Assert-Test ($info.ProductVersion -ceq '0.17.1' -and $info.FileVersion -ceq '0.17.1.0' -and
         $assembly.GetName().Version.ToString() -ceq $info.FileVersion -and
         $manifest.assembly.assemblyIdentity.version -ceq $info.FileVersion) 'release metadata and manifest'
     Test-VersionOrder '0.7.0' 'v0.8.0' newer
@@ -289,7 +291,10 @@ try {
     Test-VersionOrder '0.17.0' 'v0.16.0' older
     Test-VersionOrder '0.17.0' 'v0.17.0' same
     Test-VersionOrder '0.17.0' 'v0.17.1' newer
-    Test-VersionOrder '0.17.0' 'v0.18.0' newer
+    Test-VersionOrder '0.17.1' 'v0.17.0' older
+    Test-VersionOrder '0.17.1' 'v0.17.1' same
+    Test-VersionOrder '0.17.1' 'v0.17.2' newer
+    Test-VersionOrder '0.17.1' 'v0.18.0' newer
     Test-VersionOrder '0.19.0' 'v0.20.0' newer
     Test-VersionOrder '0.99.0' 'v1.0.0' newer
     Test-VersionOrder '0.8.0+build' 'v0.8.0' same
