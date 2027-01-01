@@ -4,7 +4,7 @@
 
 **Experimentell ab v0.15.0.** FX und ein unabhängiger Leser konnten die erzeugten Dateien lesen. Import, Neustart und Zeichnen in Photoshop sowie der direkte Vergleich mit Originalabdrücken stehen aus.
 
-## Druck und Variation im Entwicklungsstand
+## Druck und Variation ab v0.17.0
 
 Bei Pixelpinseln mit Rasterspitze oder berechneter Form prüft FX Größe, Deckkraft und Winkel einzeln. Im Beispiel sind 40 % Mindestdurchmesser und 30 % Mindestdeckkraft eingestellt. Die Winkelvariation beträgt 35 %. Die Vorschau zeigt nur die Spitze. Die Wirkung beim Zeichnen kann abweichen.
 

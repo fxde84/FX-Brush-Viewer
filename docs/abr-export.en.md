@@ -4,7 +4,7 @@
 
 **Experimental from v0.15.0.** FX and an independent reader opened the generated files. Import, restart and painting tests in Photoshop and direct comparison with original brush impressions are pending.
 
-## Pressure and jitter in the development build
+## Pressure and jitter from v0.17.0
 
 For pixel brushes with raster or computed tips, FX checks size, opacity and angle separately. In this example, the minimum diameter is 40%, minimum opacity is 30% and angle jitter is 35%. The preview shows the tip alone. Painting results may differ.
 

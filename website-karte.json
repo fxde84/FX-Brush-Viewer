@@ -31,8 +31,8 @@
       "en": "Save a Photoshop preset as a Krita preset (.kpp) or several presets as a bundle (.bundle). FX supports raster tips and computed round and elliptical tips."
     },
     {
-      "de": "Exportiere geeignete Rasterspitzen sowie runde und elliptische Standardspitzen des Krita-Pixelpinsels als benannte ABR-6.2-Vorgaben. Der Export ist experimentell. Import und Zeichnen in Photoshop sind ungeprüft.",
-      "en": "Export supported raster tips and standard round and elliptical pixel brush tips from Krita as named ABR 6.2 presets. This export is experimental. Import and painting in Photoshop are unverified."
+      "de": "Exportiere geeignete Rasterspitzen sowie runde und elliptische Standardspitzen des Krita-Pixelpinsels als benannte ABR-6.2-Vorgaben. Prüfe vor dem Speichern die Näherungen für Stiftdruck und Variation. Der Export ist experimentell. Import und Zeichnen in Photoshop sind ungeprüft.",
+      "en": "Export supported raster tips and standard round and elliptical pixel brush tips from Krita as named ABR 6.2 presets. Review approximations for pen pressure and jitter before saving. This export is experimental. Import and painting in Photoshop are unverified."
     },
     {
       "de": "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
@@ -138,8 +138,8 @@
         "en": "What does the experimental ABR export from Krita preserve?"
       },
       "antwort": {
-        "de": "FX speichert Namen, unterstützte 8-Bit-Hauptmasken und feste Abstände im unterstützten Bereich. Ab v0.16.0 kannst du auch runde und elliptische Standardspitzen des Pixelpinsels speichern. Die Vorschau simuliert diese Formen. Härte und Winkel sind angenähert, bei Rasterspitzen auch die Größe. In v0.16.0 entfallen Stiftdruck, Streuung, Texturen und Maskenpinsel. Der Entwicklungsstand nähert bei Pixelpinseln linearen Stiftdruck für Größe und Deckkraft sowie einfache Größen- und Winkelvariation an. Ein direkter Vergleich in Photoshop steht aus.",
-        "en": "FX saves names, supported 8-bit main masks and fixed spacing within the supported range. From v0.16.0, you can also save standard round and elliptical pixel brush tips. The preview simulates these shapes. Hardness and angle are approximate, as is size for raster tips. Version 0.16.0 omits pressure, scattering, textures and masking brushes. The development build approximates linear pen pressure for size and opacity and simple size and angle jitter for pixel brushes. Direct comparison in Photoshop is pending."
+        "de": "FX speichert Namen, unterstützte 8-Bit-Hauptmasken und feste Abstände im unterstützten Bereich. Ab v0.16.0 kannst du auch runde und elliptische Standardspitzen des Pixelpinsels speichern. Die Vorschau simuliert diese Formen. Härte und Winkel sind angenähert, bei Rasterspitzen auch die Größe. Ab v0.17.0 nähert FX bei Pixelpinseln linearen Stiftdruck für Größe und Deckkraft sowie einfache Größen- und Winkelvariation an. Kombinierte Sensoren, mehrstufige Druckkurven, Streuung, Texturen und Maskenpinsel entfallen. Ein direkter Vergleich in Photoshop steht aus.",
+        "en": "FX saves names, supported 8-bit main masks and fixed spacing within the supported range. From v0.16.0, you can also save standard round and elliptical pixel brush tips. The preview simulates these shapes. Hardness and angle are approximate, as is size for raster tips. From v0.17.0, FX approximates linear pen pressure for size and opacity and simple size and angle jitter for pixel brushes. It omits combined sensors, multi-point pressure curves, scattering, textures and masking brushes. Direct comparison in Photoshop is pending."
       }
     },
     {
@@ -244,8 +244,8 @@
       "datei": "docs/screenshots/abr-export-de.png",
       "datei_en": "docs/screenshots/abr-export-en.png",
       "alt": {
-        "de": "ABR-Export aus Krita im Entwicklungsstand mit vier Vorgaben, Druckminima und Winkelvariation.",
-        "en": "ABR export from Krita in the development build with four presets, pressure minimums and angle jitter."
+        "de": "ABR-Export aus Krita in v0.17.0 mit vier Vorgaben, Druckminima und Winkelvariation.",
+        "en": "ABR export from Krita in v0.17.0 with four presets, pressure minimums and angle jitter."
       }
     },
     {

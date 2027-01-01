@@ -6,7 +6,7 @@
 
 ## Download
 
-[Neu in v0.16.0 und Hinweise zum Umstieg](docs/v0.16.0.md#deutsch)
+[Neu in v0.17.0 und Hinweise zum Umstieg](docs/v0.17.0.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/FX-Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Update von v0.15.0.** Wähle **Über → Nach Updates suchen**.
+**Update von v0.15.0 oder v0.16.0.** Wähle **Über → Nach Updates suchen**.
 
 **Bis einschließlich v0.14.0** kann FX das Update wegen der alten GitHub-Adresse übersehen. Speichere dein Pack, schließe FX, sichere die bisherige EXE und ersetze sie einmal von Hand durch den [Windows-Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe nach dem Start die Version unter **Über**.
 
@@ -32,11 +32,11 @@ Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert de
 
 ![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
 
-*Beispiel mit simulierter Update-Antwort für v0.16.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
+*Beispiel mit simulierter Update-Antwort für v0.17.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.16.0.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.17.0.
 
 ### Hell
 
@@ -99,7 +99,7 @@ Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte
 
 Unterstützt werden einkanalige GBR-Masken und deckende Graustufen-PNGs mit 8 Bit. Streuung, Texturen und Maskenpinsel entfallen. **Import und Zeichnen in Photoshop sind ungeprüft.** [Prüfergebnisse und Grenzen](docs/abr-export.de.md)
 
-**Dynamik im Entwicklungsstand.** Bei Pixelpinseln kann FX linearen Stiftdruck für Größe und Deckkraft mit Mindestwerten sowie einfache Größen- und Winkelvariation annähern. Prüfe die Angaben pro Vorgabe. Kombinierte Sensoren und mehrstufige Druckkurven entfallen. Die Vorschau zeigt nur die Spitze.
+**Dynamik ab v0.17.0.** Bei Pixelpinseln kann FX linearen Stiftdruck für Größe und Deckkraft mit Mindestwerten sowie einfache Größen- und Winkelvariation annähern. Prüfe die Angaben pro Vorgabe. Kombinierte Sensoren und mehrstufige Druckkurven entfallen. Die Vorschau zeigt nur die Spitze.
 
 **Ab v0.16.0.** Runde und elliptische Standardspitzen des Krita-Pixelpinsels lassen sich gemeinsam mit Rasterspitzen speichern. FX zeigt berechnete Formen als Simulation. Der Kantenverlauf ergibt einen angenäherten Härtewert. Bei automatischem Abstand verwendet FX 25 %.
 

@@ -4,7 +4,7 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 1. Januar 2027** · [Aktueller Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [Hinweise zu v0.16.0](v0.16.0.md#deutsch)
+**Stand vom 1. Januar 2027** · [Aktueller Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [Hinweise zu v0.17.0](v0.17.0.md#deutsch)
 
 **3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Für **3.3a und 3.3a.1** wurden Rasterspitzen und berechnete Formen in Krita unter Windows lokal geprüft. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
@@ -28,7 +28,7 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | 3.3b · Krita → Photoshop | In Arbeit | Derzeit [3.3b.3 · Druck und Variation](abr-export.de.md). Import und Zeichenprobe in Photoshop stehen aus. |
 | 3.3b.1 · Rasterspitzen und Grundvorgaben | [Experimentell, lokal geprüft](abr-export.de.md) | ABR 6.2 mit Namen, Masken, Abstand, Größe und Winkel. Zwei Leser bestätigten 44 Vorgaben mit 35 Masken und 190 Rückkonvertierungen mit 88 Masken. Malverhalten ungeprüft. |
 | 3.3b.2 · Berechnete Spitzen | [Ab v0.16.0 experimentell](abr-export.de.md) | Kreise und Ellipsen gemeinsam mit Rasterspitzen speichern. |
-| 3.3b.3 · Druck und Variation | [Umgesetzt und lokal geprüft](abr-export.de.md) | 20 der 68 exportierbaren Referenzvorgaben erhalten Druck oder Variation. Zwei Leser bestätigen die Werte. Streuung bleibt separat, die Wirkung in Photoshop offen. |
+| 3.3b.3 · Druck und Variation | [Ab v0.17.0 experimentell, lokal geprüft](abr-export.de.md) | 20 der 68 exportierbaren Referenzvorgaben erhalten Druck oder Variation. Zwei Leser bestätigen die Werte. Streuung bleibt separat, die Wirkung in Photoshop offen. |
 | 3.3c · Clip Studio Paint | Geplant | Zuerst prüfen, in welcher Richtung sich SUT-Pinsel übertragen lassen. Spitzen, Texturen und Einstellungen vergleichen und in der Zielanwendung einen Probestrich zeichnen. |
 | 3.3d · Procreate | Geplant | Prüfen, welche Spitzen, Körnungen und Einstellungen sich zwischen Procreate und anderen Formaten übertragen lassen. Import und Zeichenprobe für Procreate auf dem iPad prüfen. |
 | 3.3e · Weitere native Zielformate | Geplant | Für jedes weitere Format prüfen, welche Pinselressourcen und Einstellungen es unterstützt. Eine Beispielvorgabe in der Zielanwendung öffnen und testen. |
