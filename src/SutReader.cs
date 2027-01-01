@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace BrushViewer
@@ -324,7 +323,7 @@ namespace BrushViewer
             {
                 using (var stream = new MemoryStream(data))
                 {
-                    BitmapSource preview = BrushImages.Render(BrushPng.ReadTip(stream, "", 32 * MiB), 280, Colors.Black);
+                    BitmapSource preview = BrushPng.ReadPreview(stream, 280);
                     library.Preset.Preview = preview;
                     library.Preset.PreviewKind = kind;
                     library.PreviewBytes = preview.PixelWidth * preview.PixelHeight * 4L;

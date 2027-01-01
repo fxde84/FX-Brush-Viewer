@@ -2,6 +2,13 @@ using System.Collections.Generic;
 
 namespace BrushViewer
 {
+    // Keep a localized limit distinct from invalid data when a container can recover.
+    internal sealed class ImportLimitException : System.IO.IOException
+    {
+        internal readonly string Key;
+        internal ImportLimitException(string key) : base(AppText.Get(key)) { Key = key; }
+    }
+
     internal interface IPixelSource
     {
         byte[] Pixels();

@@ -49,6 +49,12 @@ FX liest den Namen aus `Preset/@name` mit dem Dateinamen als Ersatz, die Engine 
 
 `brush_definition`, aktive `Texture/Pattern/`-Felder und `MaskingBrush/Preset/` bei aktivierter Maske bestimmen die Rollen. FX berücksichtigt eingebettete Bilder und im Manifest deklarierte Ressourcen im passenden Ordner. Je nach Datei liefern Prüfsumme, Pfad oder eindeutiger Dateiname die Zuordnung. Mehrdeutige Treffer bleiben offen. Bei fehlenden oder beschädigten KPP-Einträgen im Manifest bleibt der Name aus dem Pfad erhalten. Einstellungen wie Druckkurven und Mischverhalten werden nicht in die FX-Strichvorschau übertragen. [Die Übertragung nach Krita](krita-export.de.md) ist separat geprüft.
 
+## Speichergrenzen beim Import
+
+FX zählt geladene Bilddaten einschließlich der Vorschauen. Würde ein Bild die Grenze von 512 MiB überschreiten, bleibt die Vorgabe mit einem Hinweis erhalten. Beim Entpacken gilt eine separate Grenze von 512 MiB für die Summe der gelesenen Einträge. Wiederholtes Lesen desselben Eintrags zählt jeweils mit.
+
+Der synthetische Lasttest mit `tests/Test-ImportLimits.ps1 -Stress` prüft zwei Bundles. Bei 132 Verwendungen einer Spitze mit 1024 × 1024 Pixeln passen 127 Spitzen und alle Ein-Pixel-Vorschauen in den Speicher. Für die übrigen fünf Spitzen erscheint jeweils ein Speicherhinweis. Bei 1023 × 1025 Pixeln und einem Vorschaupixel pro Vorgabe passen genau 128 Vorgaben in 512 MiB. Die 129. Vorgabe bleibt ohne Bilder sichtbar. Eine beschädigte PNG-Datei löst weiterhin eine Fehlermeldung zur Ressource aus.
+
 ## Prüfung wiederholen
 
 Lege die zehn Dateien aus den verlinkten Ordnern des angegebenen Commits direkt in `dist/krita` ab. Die Originale sind nicht im Repository enthalten.

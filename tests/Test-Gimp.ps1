@@ -75,9 +75,29 @@ try {
     Assert-Bytes (Save-Bytes $pipe.Brushes[2]) $color 'GIH third frame'
     Assert-Bytes $pipe.Brushes[3].Alpha (HexBytes '0080ff') 'GIH last frame'
 
+    # Krita passes the remaining image budget to the same GIH reader.
+    $readPipe = [BrushViewer.GimpBrushes].GetMethod('ReadPipe',[Reflection.BindingFlags]'Static,NonPublic')
+    $stream = [IO.File]::OpenRead($gih)
+    try {
+        $arguments = [object[]]@($stream,'pipe',[long]8,$false)
+        $limited = $readPipe.Invoke($null,$arguments)
+        Assert-Test ($arguments[3] -and $limited.Brushes.Count -eq 1 -and $limited.Warnings[0] -match '512 MiB') 'partial GIH reports memory limit'
+    } finally { $stream.Dispose() }
+
     [IO.File]::WriteAllBytes($gih, [byte[]]($pipeHeader + $color + (HexBytes '00000022')))
-    $partial = [BrushViewer.GimpBrushes]::ReadGih($gih)
-    Assert-Test ($partial.Brushes.Count -eq 1 -and $partial.Warnings.Count -eq 1) 'GIH partial recovery'
+    $language = [BrushViewer.GimpBrushes].Assembly.GetType('BrushViewer.AppText').GetProperty('English',[Reflection.BindingFlags]'Static,NonPublic')
+    foreach ($english in $true,$false) {
+        $language.SetValue($null,$english)
+        $partial = [BrushViewer.GimpBrushes]::ReadGih($gih)
+        Assert-Test ($partial.Brushes.Count -eq 1 -and $partial.Warnings.Count -eq 1) 'GIH partial recovery'
+        Assert-Bytes (Save-Bytes $partial.Brushes[0]) $color 'GIH partial recovery keeps first tip intact'
+        $expected = if ($english) {
+            'Could not read GIH tip 2 of 4. The GBR data ends before the specified length. Import stops here.'
+        } else {
+            'GIH-Spitze 2 von 4 konnte nicht gelesen werden. Die GBR-Daten enden vor der angegebenen L' + [char]0xe4 + 'nge. Der Import endet an dieser Stelle.'
+        }
+        Assert-Test ($partial.Warnings[0] -ceq $expected) "GIH warning language ($($partial.Warnings[0]))"
+    }
     [IO.File]::WriteAllBytes($gih, [Text.Encoding]::ASCII.GetBytes("X`n400000000`n"))
     Assert-Rejected { [BrushViewer.GimpBrushes]::ReadGih($gih) }
     [IO.File]::WriteAllBytes($gih, [byte[]]::new(8192))

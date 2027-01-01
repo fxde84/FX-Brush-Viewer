@@ -152,6 +152,14 @@ function Test-SutCatalog {
 }
 
 try {
+    # WinSQLite uses SQLITE_APICALL for fixed-argument functions. An x64 run alone hides x86 ABI errors.
+    $imports = @($app.GetType('BrushViewer.SutDatabase').GetMethods($static) | Where-Object Name -like 'sqlite3_*')
+    Assert-Sut ($imports.Count -eq 12) 'WinSQLite import coverage'
+    foreach ($method in $imports) {
+        $attr = $method.GetCustomAttributes([Runtime.InteropServices.DllImportAttribute],$false)[0]
+        Assert-Sut ($attr.Value -eq 'winsqlite3.dll' -and $attr.CallingConvention -eq 'StdCall') $method.Name
+    }
+    Write-Output "OK: $($imports.Count) WinSQLite imports, $([IntPtr]::Size * 8)-bit process."
     Test-SutMaterials
     $multi = Join-Path $folder 'sample.SUT'
     $icon = Join-Path $folder 'solo.sut'

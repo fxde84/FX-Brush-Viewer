@@ -31,12 +31,14 @@ namespace BrushViewer
 
         public static BrushLibrary ReadGih(string path)
         {
+            bool limited;
             using (var file = File.OpenRead(path))
-                return ReadPipe(file, Path.GetFileNameWithoutExtension(path), MaxLibraryBytes);
+                return ReadPipe(file, Path.GetFileNameWithoutExtension(path), MaxLibraryBytes, out limited);
         }
 
-        internal static BrushLibrary ReadPipe(Stream file, string fallback, long remaining)
+        internal static BrushLibrary ReadPipe(Stream file, string fallback, long remaining, out bool limited)
         {
+            limited = false;
             var result = new BrushLibrary();
             string libraryName = ReadHeaderLine(file);
             if (String.IsNullOrWhiteSpace(libraryName)) libraryName = fallback;
@@ -52,11 +54,18 @@ namespace BrushViewer
                 {
                     result.Brushes.Add(ReadTip(file, libraryName + " " + i.ToString(CultureInfo.InvariantCulture), ref remaining));
                 }
+                catch (ImportLimitException ex)
+                {
+                    if (result.Brushes.Count == 0) throw;
+                    limited = true;
+                    result.Warnings.Add(ex.Message + " " + AppText.Get("GihImportStops"));
+                    return result;
+                }
                 catch (InvalidDataException ex)
                 {
                     string message = AppText.Get("GihTipUnreadable", i, count, ex.Message);
                     if (result.Brushes.Count == 0) throw new InvalidDataException(message, ex);
-                    result.Warnings.Add(message + " Der Import endet an dieser Stelle.");
+                    result.Warnings.Add(message + " " + AppText.Get("GihImportStops"));
                     return result;
                 }
             }
@@ -110,7 +119,10 @@ namespace BrushViewer
             int pixels = (int)(width * height);
             int decodedSize = depth == 4 ? pixels * 4 : pixels;
             if (decodedSize > remaining)
-                throw new InvalidDataException(AppText.Get("GimpDataLimit"));
+            {
+                RequireBytes(input, cinePaint ? (long)pixels * 2 : decodedSize);
+                throw new ImportLimitException("GimpDataLimit");
+            }
             var tip = new BrushTip {
                 Name = String.IsNullOrWhiteSpace(name) ? fallback : name,
                 Width = (int)width, Height = (int)height, Spacing = spacing

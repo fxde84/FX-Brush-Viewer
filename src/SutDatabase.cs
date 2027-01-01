@@ -11,42 +11,43 @@ namespace BrushViewer
     {
         private IntPtr db, statement;
         private readonly Dictionary<string, int> columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        // winsqlite3.h uses SQLITE_APICALL (__stdcall on x86) for these fixed-argument APIs.
         private const string Sqlite = "winsqlite3.dll";
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_open_v2(byte[] path, out IntPtr database, int flags, IntPtr vfs);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_close(IntPtr database);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_limit(IntPtr database, int category, int value);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode, ExactSpelling = true)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Unicode, ExactSpelling = true)]
         private static extern int sqlite3_prepare16_v2(IntPtr database, string sql, int length, out IntPtr query, IntPtr tail);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_step(IntPtr query);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_finalize(IntPtr query);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_column_count(IntPtr query);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern IntPtr sqlite3_column_name16(IntPtr query, int index);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern IntPtr sqlite3_column_text16(IntPtr query, int index);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern IntPtr sqlite3_column_blob(IntPtr query, int index);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_column_bytes(IntPtr query, int index);
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        [DllImport(Sqlite, CallingConvention = CallingConvention.Cdecl)]
+        [DllImport(Sqlite, CallingConvention = CallingConvention.StdCall)]
         private static extern int sqlite3_column_type(IntPtr query, int index);
 
         internal SutDatabase(string path)

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Xml;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace BrushViewer
@@ -84,7 +83,7 @@ namespace BrushViewer
                 {
                     brush.Preview = PreviewImage(thumbnail, 280);
                     long bytes = (long)brush.Preview.PixelWidth * brush.Preview.PixelHeight * 4;
-                    if (bytes > remainingBytes) throw new InvalidDataException(AppText.Get("LibraryCapacity"));
+                    if (bytes > remainingBytes) throw new ImportLimitException("ImageMemoryLimit");
                     library.PreviewBytes += bytes;
                     remainingBytes -= bytes;
                 }
@@ -92,10 +91,11 @@ namespace BrushViewer
                 {
                     if (!ImageError(ex)) throw;
                     brush.Preview = null;
-                    library.Warnings.Add(title + " · " + ex.Message);
+                    library.Warnings.Add(title + " · " + AppText.Get("ProcreatePreview") + " · " + ex.Message);
                 }
             }
             int before = library.Brushes.Count;
+            int warningsBefore = library.Warnings.Count;
             ReadPair(prefix, brush, false, fields, references);
             string second = prefix + "Sub01/";
             if (zip.GetEntry(second + "Brush.archive") != null || zip.GetEntry(second + "Shape.png") != null ||
@@ -108,7 +108,7 @@ namespace BrushViewer
                 if (zip.GetEntry(preview) != null) library.PreviewPaths.Add(library.Warnings.Count, preview);
                 library.Warnings.Add(AppText.Get("ProcreateReferences", title, String.Join(", ", references)));
             }
-            else if (library.Brushes.Count == before)
+            else if (library.Brushes.Count == before && library.Warnings.Count == warningsBefore)
                 library.Warnings.Add(AppText.Get("ProcreateNoAssets", title));
         }
 
@@ -189,7 +189,7 @@ namespace BrushViewer
         private static BitmapSource PreviewImage(ZipArchiveEntry entry, int edge)
         {
             using (var png = new MemoryStream(ReadEntry(entry, 16 * 1024 * 1024)))
-                return BrushImages.Render(BrushPng.ReadTip(png, "", 32 * 1024 * 1024), edge, Colors.Black);
+                return BrushPng.ReadPreview(png, edge);
         }
 
         internal static BitmapSource ReadPreview(string path, string preview)

@@ -207,6 +207,7 @@ For PhotoCraft, open **My Pack**, choose **OpenRaster (.ora)** under **Pack form
 - **ABR import.** Reads embedded raster tips from ABR 1 and 2, and from ABR 6, 7, 9 and 10 with subversions 1 and 2. Supports raw and PackBits-compressed 1-, 8- and 16-bit masks. Image export converts 16-bit masks to 8-bit opacity. Shared masks appear once in the gallery. ABR 1 and 2 and files without readable presets still open in the tip gallery. Import notes identify skipped entries.
 - **GBR and GIH.** GBR 1 and 2 support masks and RGBA tips. The viewer converts CinePaint GBR 3 with format identifier 18 to 8-bit opacity. GIH tips appear in file order. Exporting one preserves its position in the filename, for example `002 - Blatt.webp`. The viewer writes GBR 2 with up to 255 UTF-8 bytes for the brush name. Spacing defaults to 25% when the source omits it. [GBR specification](https://developer.gimp.org/core/standards/gbr/) · [GIH specification](https://developer.gimp.org/core/standards/gih/)
 - **Resolution.** Each tip can have up to 16,384 pixels per side and 64 mebipixels in total. GBR and GIH allow up to 10,000 pixels per side. Upscaling interpolates pixels from the source image. Import allows up to 512 MiB of resident image data. FX loads ABR masks on demand.
+- **Large Krita and Procreate files.** If the next image would exceed the 512 MiB limit, FX shows a warning and keeps previously loaded images. Previews count toward the limit. In Krita, a shared tip counts once per preset. Decompressed Krita bundle data has a separate 512 MiB limit.
 - **Filenames.** Batch export adds a numbered suffix when a filename is already in use. ZIP packs number entries in pack order.
 
 </details>
@@ -230,6 +231,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Krita.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImportLimits.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-KritaExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-AbrExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
