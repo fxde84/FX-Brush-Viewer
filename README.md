@@ -102,12 +102,14 @@ The FX stroke preview continues to use its own settings. [ABR tests, limitations
 ### Save Krita brushes as ABR 6.2 (experimental from v0.15.0)
 
 1. Open one or more KPP or bundle files. Filter **Brush presets** by name or source, select a Krita card and click **Convert to Photoshop…**.
-2. Check the desired presets. For raster tips, the preview shows the actual main mask. Review spacing, size, angle and losses. Confirm the limitations for your selection.
+2. Check the desired presets. For raster tips, the preview shows the actual main mask. Review spacing, size, angle, dynamics and losses. Confirm the limitations for your selection.
 3. Save your selection to a new `.abr` file. The originals stay unchanged.
 
-Supported tips include single-channel GBR masks and opaque grayscale PNGs at 8 bits. Pressure, scattering, textures and masking brushes are omitted. **Import and painting in Photoshop remain unverified.** [Verification and limits](docs/abr-export.en.md)
+Supported tips include single-channel GBR masks and opaque grayscale PNGs at 8 bits. Scattering, textures and masking brushes are omitted. **Import and painting in Photoshop remain unverified.** [Verification and limits](docs/abr-export.en.md)
 
-**New in v0.16.0.** You can save standard round and elliptical Krita pixel brush tips alongside raster tips. FX simulates the computed shapes and approximates hardness from fade. Automatic spacing defaults to 25%.
+**Dynamics in the development build.** For pixel brushes, FX can approximate linear pen pressure for size and opacity with minimum values, plus simple size and angle jitter. Check the settings for each preset. Combined sensors and multi-point pressure curves are omitted. The preview shows only the tip.
+
+**From v0.16.0.** You can save standard round and elliptical Krita pixel brush tips alongside raster tips. FX simulates the computed shapes and approximates hardness from fade. Automatic spacing defaults to 25%.
 
 ![Experimental ABR export showing the main mask, approximate angle and omitted settings](docs/screenshots/abr-export-en.png)
 

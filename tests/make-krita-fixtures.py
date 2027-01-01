@@ -160,7 +160,52 @@ def computed_cases():
     write_export_bundle("forms.bundle", entries)
 
 
+def dynamics_cases():
+    shape = ('<Brush type="auto_brush" BrushVersion="2" angle="0" density="1" randomness="0" '
+             'spacing="0.15" useAutoSpacing="0"><MaskGenerator type="circle" id="default" '
+             'spikes="2" diameter="64" ratio="0.5" hfade="0.4" vfade="0.4"/></Brush>')
+    raster = '<Brush type="png_brush" filename="gray.png" BrushVersion="2" scale="1" angle="0"/>'
+    entries = {"brushes/gray.png": png(bytes([0, 0, 0, 255, 255, 255, 255, 255]))}
+
+    def option(key, sensor, curve, enabled="true", **values):
+        xml = f'<!DOCTYPE params> <params id="{sensor}"><curve>{curve}</curve></params>'
+        fields = {"Pressure" + key: enabled, key + "UseCurve": "true", key + "Value": "1",
+                  key + "Sensor": xml, **values}
+        return "".join(f'<param name="{k}"><![CDATA[{v}]]></param>' for k, v in fields.items() if v is not None)
+
+    pressure = option("Size", "pressure", "0,0.4;1,1;")
+    opacity = option("Opacity", "pressure", "0,0.3;1,1;", enabled=None)
+    angle = option("Rotation", "fuzzy", "0,0.325;1,0.675;")
+    cases = [
+        ("DabControl A", raster, pressure + opacity + angle),
+        ("DabControl B", shape, option("Size", "fuzzy", "0,0.25;1,1;") + angle),
+        ("Common", raster, option("Opacity", "pressure", "0,0;1,1;", enabled="false",
+                                  OpacityUseSameCurve="true", OpacitycommonCurve="0,0.625;1,1;")),
+        ("Separate", raster, option("Size", "pressure", "0,0;1,1;", SizeUseSameCurve="false",
+                                    SizecommonCurve="0,0.625;1,1;")),
+        ("Disabled", raster, option("Size", "pressure", "0,0;1,1;", enabled="false") +
+         option("Opacity", "pressure", "0,0;1,1;", OpacityUseCurve="false")),
+        ("Combined", raster, option("Size", "sensorslist", "", SizeSensor=(
+            '<params id="sensorslist"><ChildSensor id="pressure"/><ChildSensor id="fuzzy"/></params>'))),
+        ("Nonlinear", raster, option("Opacity", "pressure", "0,0;0.4,0.1;1,1;")),
+        ("Offset", raster, option("Rotation", "fuzzy", "0,0.2;1,0.9;")),
+        ("Malformed", raster, option("Size", "pressure", "", SizeSensor="<params") + opacity),
+        ("Range", raster, option("Size", "pressure", "0,-1;1,1;") +
+         option("Rotation", "fuzzy", "0,NaN;1,1;")),
+        ("Other", raster, option("Size", "speed", "0,0;1,1;") + option("Rotation", "pressure", "0,0;1,1;")),
+        ("Scaled", raster, option("Opacity", "pressure", "0,0;1,1;", OpacityValue="0.5")),
+        ("Smudge", raster, pressure + opacity + angle),
+        ("No curve", raster, option("Size", "pressure", "", SizeSensor='<params id="pressure"/>')),
+    ]
+    for i, (name, definition, extra) in enumerate(cases):
+        engine = "colorsmudge" if name == "Smudge" else "paintbrush"
+        entries[f"paintoppresets/control-{i:02}.kpp"] = preset(name, "", definition=definition,
+                                                              extra=extra, engine=engine)
+    write_export_bundle("dynamics.bundle", entries)
+
+
 if __name__ == "__main__":
     generate()
     export_cases()
     computed_cases()
+    dynamics_cases()

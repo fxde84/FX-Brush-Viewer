@@ -22,7 +22,8 @@ namespace BrushViewer
         internal string File, Hash, Member, Engine, Problem;
         internal double? Interval, Radians, Scale;
         internal bool? AutoSpacing;
-        internal bool GeneratedName, Pressure, Scatter, Masking;
+        internal bool GeneratedName, Flow, Scatter, Masking;
+        internal KritaDynamics Size, Opacity, Rotation;
         public override string SourcePath { get { return File; } }
         public override string Source { get { return Member == null ? base.Source : base.Source + " · " + Member; } }
         internal override string Fingerprint { get { return Hash; } }
@@ -204,8 +205,12 @@ namespace BrushViewer
             }
             CheckCapacity();
             library.Presets.Add(brush);
-            brush.Pressure = Enabled(fields, "PressureSize") || Enabled(fields, "PressureOpacity") ||
-                Enabled(fields, "PressureFlow") || Enabled(fields, "PressureRotation");
+            bool pixel = brush.Engine == "paintbrush";
+            brush.Size = KritaDynamics.Read(fields, "Size", pixel);
+            brush.Opacity = KritaDynamics.Read(fields, "Opacity", pixel);
+            brush.Rotation = KritaDynamics.Read(fields, "Rotation", pixel);
+            brush.Flow = Enabled(fields, "FlowUseCurve") ||
+                (!fields.ContainsKey("FlowUseCurve") && (fields.ContainsKey("FlowSensor") || Enabled(fields, "PressureFlow")));
             brush.Scatter = Enabled(fields, "PressureScatter");
             brush.Masking = Enabled(fields, "MaskingBrush/Enabled");
             ReadPart(brush, preset, fields, false);
