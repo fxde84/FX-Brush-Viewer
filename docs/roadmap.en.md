@@ -27,6 +27,10 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.3a.5 · Final verification | [Technical checks complete, hands-on checks pending](krita-export.en.md) | Automated dialog import and restart with 292 presets. Five tests per control brush across 75 presets in two runs. Manual import, physical pen and Photoshop comparison pending. |
 | 3.3b · Krita → Photoshop | In progress | Current step [3.3b.2 · Computed tips](abr-export.en.md). Import and painting tests in Photoshop are pending. |
 | 3.3b.1 · Raster tips and basic presets | [Experimental, tested locally](abr-export.en.md) | ABR 6.2 with names, masks, spacing, size and angle. Two readers confirmed 44 presets with 35 masks and 190 return conversions with 88 masks. Painting behavior remains unverified. |
+| 3.3c · Clip Studio Paint | Planned | First assess which directions are feasible for converting SUT brushes. Compare tips, textures and settings, then draw a test stroke in the target application. |
+| 3.3d · Procreate | Planned | Check which tips, grain images and settings can transfer between Procreate and other formats. Test import and painting in Procreate on iPad. |
+| 3.3e · Other native output formats | Planned | Check which brush resources and settings each additional format supports. Open and test a sample preset in the target application. |
+| 3.3f · Extended GIMP conversion | Planned | Check which settings can transfer along with the brush tip. Load the brush in GIMP and compare spacing and stroke appearance. |
 | 4 · Windows Explorer | Planned | Provide a separate, optional preview extension for `.abr` and `.brushset`. The portable EXE continues to work without the extension. |
 | 5 · Visual library | Planned | Add a cached thumbnail grid, history, combined filters and saved searches. Select results across files to tag, compare and add to a pack together. |
 | 6 · Stroke comparison and pen tablets | Planned | Compare more than two tips along the same saved path. Replay pen pressure consistently and retain mouse controls. |
