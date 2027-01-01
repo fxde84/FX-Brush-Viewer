@@ -30,7 +30,7 @@ Die Grafik zeigt Ausschnitte der gemessenen Alphakanäle als Schwarz auf Weiß i
 
 ### Import und Neustart
 
-Am 15. Dezember 2026 unter Windows entstand mit der [veröffentlichten EXE](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.14.0) aus sechs Sammlungen ein Bundle mit 217 Vorgaben. Aus 81 synthetischen Fällen entstanden eine einzelne KPP und ein Bundle mit 74 Vorgaben. Die sechs gesperrten Fälle hatten eine fehlende Hauptmaske oder unbrauchbare Formwerte. FX öffnete alle drei Dateien ohne Ressourcenwarnung.
+Am 15. Dezember 2026 unter Windows entstand mit der [veröffentlichten EXE](https://github.com/fxde84/FX-Brush-Viewer/releases/tag/v0.14.0) aus sechs Sammlungen ein Bundle mit 217 Vorgaben. Aus 81 synthetischen Fällen entstanden eine einzelne KPP und ein Bundle mit 74 Vorgaben. Die sechs gesperrten Fälle hatten eine fehlende Hauptmaske oder unbrauchbare Formwerte. FX öffnete alle drei Dateien ohne Ressourcenwarnung.
 
 Ein automatisierter Dialogtest in Krita 5.3.5 öffnete in einem frischen Ressourcenprofil die Ressourcenverwaltung für die KPP und die Ressourcenbibliotheken für beide Bundles. Die Dateiauswahl erfolgte über Qt. Die Zahl der Testvorgaben stieg von 0 auf 1, dann auf 75 und schließlich auf 292. Nach dem Neustart ließen sich alle 292 auswählen und anhand ihres Dateinamens bestätigen.
 

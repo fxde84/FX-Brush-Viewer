@@ -30,7 +30,7 @@ The chart displays sections of measured alpha channels as black on white at the 
 
 ### Import and restart
 
-On 15 December 2026 on Windows, the [released executable](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.14.0) exported a bundle of 217 presets from six collections. Another 81 synthetic cases produced one KPP and a bundle containing 74 presets. The six blocked cases had a missing primary mask or invalid shape parameters. FX reopened all three files without resource warnings.
+On 15 December 2026 on Windows, the [released executable](https://github.com/fxde84/FX-Brush-Viewer/releases/tag/v0.14.0) exported a bundle of 217 presets from six collections. Another 81 synthetic cases produced one KPP and a bundle containing 74 presets. The six blocked cases had a missing primary mask or invalid shape parameters. FX reopened all three files without resource warnings.
 
 An automated dialog test in Krita 5.3.5 used a fresh resource profile. It opened Manage Resources for the KPP and Manage Resource Libraries for the two bundles, using the Qt file chooser. The number of test presets increased from 0 to 1, then to 75 and finally to 292. After restart, all 292 could be selected and verified by filename.
 
