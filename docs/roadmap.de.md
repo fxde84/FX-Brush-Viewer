@@ -4,7 +4,7 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 31. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [Hinweise zu v0.15.0](v0.15.0.md#deutsch)
+**Stand vom 1. Januar 2027** · [Aktueller Download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [Hinweise zu v0.16.0](v0.16.0.md#deutsch)
 
 **3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Für **3.3a und 3.3a.1** wurden Rasterspitzen und berechnete Formen in Krita unter Windows lokal geprüft. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
@@ -48,7 +48,7 @@ Für 3.1 und 3.2 gelten dieselben Abnahmekriterien.
 
 **3.3** erweitert den Export um native Zielformate. Vor dem Speichern zeigt FX je Formatpaar, welche Werte wie Abstand, Druck und Körnung übernommen, angenähert, ausgelassen oder nicht erkannt werden. Die Anzeige unterscheidet Quelldaten, Ersatzwerte und simulierte Vorschauen. Der Prüfbericht hält fest, ob Import und Zeichenprobe in der Zielanwendung gelungen sind oder noch ausstehen.
 
-**3.3b.2 · Berechnete Spitzen** ist im Entwicklungsstand experimentell umgesetzt und lokal geprüft. 24 weitere Krita-Pixelpinsel mit Kreis oder Ellipse ergeben 68 von 261 Vorgaben. Beim Rückweg wurden alle 217 Grundvorgaben gelesen. Die Härte ist angenähert. Import und Strichwirkung in Photoshop bleiben ungeprüft.
+**3.3b.2 · Berechnete Spitzen** ist ab v0.16.0 experimentell verfügbar und lokal geprüft. 24 weitere Krita-Pixelpinsel mit Kreis oder Ellipse ergeben 68 von 261 Vorgaben. Beim Rückweg wurden alle 217 Grundvorgaben gelesen. Die Härte ist angenähert. Import und Strichwirkung in Photoshop bleiben ungeprüft.
 
 ## Ideen für die spätere Auswahl
 

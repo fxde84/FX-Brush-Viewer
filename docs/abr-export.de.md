@@ -4,9 +4,9 @@
 
 **Experimentell ab v0.15.0.** FX und ein unabhängiger Leser konnten die erzeugten Dateien lesen. Import, Neustart und Zeichnen in Photoshop sowie der direkte Vergleich mit Originalabdrücken stehen aus.
 
-## Berechnete Spitzen im Entwicklungsstand
+## Berechnete Spitzen ab v0.16.0
 
-Die Rasterausgabe ist seit v0.15.0 verfügbar. Der Entwicklungsstand unterstützt zusätzlich runde und elliptische Standardspitzen des Krita-Pixelpinsels. In **Nach Photoshop…** kannst du beide Arten gemeinsam auswählen. Bei einer berechneten Spitze zeigt FX eine **Simulation**. Im Beispiel wird aus einem Achsenverhältnis von 0,5 eine Rundheit von 50 %. Der Kantenverlauf von 0,4 ergibt näherungsweise 40 % Härte.
+Die Rasterausgabe ist seit v0.15.0 verfügbar. Ab v0.16.0 unterstützt FX zusätzlich runde und elliptische Standardspitzen des Krita-Pixelpinsels. In **Nach Photoshop…** kannst du beide Arten gemeinsam auswählen. Bei einer berechneten Spitze zeigt FX eine **Simulation**. Im Beispiel wird aus einem Achsenverhältnis von 0,5 eine Rundheit von 50 %. Der Kantenverlauf von 0,4 ergibt näherungsweise 40 % Härte.
 
 ![Simulation einer elliptischen Spitze mit 50 % Rundheit und angenäherter Härte](screenshots/abr-form-de.png)
 
