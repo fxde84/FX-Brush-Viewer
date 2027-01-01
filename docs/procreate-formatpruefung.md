@@ -24,6 +24,10 @@ Der Viewer öffnete alle drei Dateien. Der anschließende PNG-Export in Original
 
 PhotoCraft 0.24.4 öffnete den OpenRaster-Export dieser elf Ressourcen mit elf benannten Pixelebenen auf einer Arbeitsfläche von 2048 × 2048 Pixeln. Über die PhotoCraft-CLI wurde die oberste Ebene um fünf Pixel nach rechts und sieben nach unten verschoben. Nach dem Speichern und erneuten Öffnen der Arbeitsdatei stimmten Namen, Reihenfolge und die Positionen aller zehn weiteren Ebenen mit dem Import überein.
 
+## Speichergrenze unter Windows
+
+`tests/Test-ImportLimits.ps1 -Stress` erzeugt ein Set mit 129 eingebetteten Formen zu je 1024 × 1024 Pixeln ohne Vorschauen. Die ersten 128 Formen belegen zusammen genau 512 MiB. FX behält sie und zeigt bei der letzten Form den Speicherhinweis an. Der Standardtest prüft zusätzlich die Grenze für mehrere geöffnete Dateien und eine beschädigte PNG-Datei.
+
 ## Abnahme des nativen Set-Exports
 
 Der Windows-Test stellt das Set **FX Atelier** aus drei Quellen zusammen und öffnet es erneut in FX. Die Reihenfolge ist **Graphite ink** (Doppelpinsel aus Cat’s Basics), **Canvas** (Form und Körnung aus der Procreate-Bibliothek), **Monopixel** (eingebettete Form). Setname, Pinselnamen, Reihenfolge, Vorschaubilder und Ressourcen wurden geprüft. Für alle 24 kopierten Dateien stimmte der SHA-256-Wert mit dem jeweiligen Original überein. Dazu gehören die Einstellungen und Ressourcen beider Spitzen sowie die mitgelieferten Reset-Daten.

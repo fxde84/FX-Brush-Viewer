@@ -128,8 +128,8 @@
         "en": "Can I open Krita brushes?"
       },
       "antwort": {
-        "de": "Ab v0.8.0 kannst du einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven öffnen. FX zeigt die Vorschau separat. Verfügbare Rasterspitzen und Texturen kannst du als PNG exportieren.",
-        "en": "Starting with v0.8.0, you can open individual KPP presets and brushes from BUNDLE archives. FX displays a separate preview. You can export available raster brush tips and textures as PNG files."
+        "de": "Ab v0.8.0 kannst du einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven öffnen. FX zeigt die Vorschau separat. Verfügbare Rasterspitzen und Texturen kannst du als PNG exportieren. Würde ein Bild die Speichergrenze von 512 MiB überschreiten, zeigt FX einen Hinweis an.",
+        "en": "Starting with v0.8.0, you can open individual KPP presets and brushes from BUNDLE archives. FX displays a separate preview. You can export available raster brush tips and textures as PNG files. FX shows a warning if an image would exceed the 512 MiB memory limit."
       }
     },
     {

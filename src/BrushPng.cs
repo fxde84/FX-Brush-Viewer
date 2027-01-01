@@ -20,7 +20,13 @@ namespace BrushViewer
             }
         }
 
-        internal static BrushTip ReadTip(Stream stream, string name, long remainingBytes, bool preserveSamples = false)
+        internal static BitmapSource ReadPreview(Stream stream, int edge)
+        {
+            return BrushImages.Render(ReadTip(stream, "", 32 * 1024 * 1024, false, "PreviewMemoryLimit"), edge, Colors.Black);
+        }
+
+        internal static BrushTip ReadTip(Stream stream, string name, long remainingBytes, bool preserveSamples = false,
+            string limitKey = "ImageMemoryLimit")
         {
             var options = BitmapCreateOptions.PreservePixelFormat;
             if (preserveSamples) options |= BitmapCreateOptions.IgnoreColorProfile;
@@ -29,10 +35,10 @@ namespace BrushViewer
             int width = frame.PixelWidth, height = frame.PixelHeight;
             if (width < 1 || height < 1 || width > BrushScaling.MaxEdge || height > BrushScaling.MaxEdge ||
                 (long)width * height > BrushScaling.MaxPixels)
-                throw new InvalidDataException(AppText.Get("PngSizeLimit"));
+                throw new ImportLimitException("PngSizeLimit");
 
             if ((long)width * height * 4 > remainingBytes)
-                throw new InvalidDataException(AppText.Get("LibraryCapacity"));
+                throw new ImportLimitException(limitKey);
             BitmapSource image = frame.Format == PixelFormats.Bgra32 ? (BitmapSource)frame :
                 new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
             var data = new byte[width * height * 4];

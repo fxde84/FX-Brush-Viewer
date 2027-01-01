@@ -49,6 +49,12 @@ FX reads the name from `Preset/@name` with a filename fallback, the engine from 
 
 `brush_definition`, enabled `Texture/Pattern/` fields and `MaskingBrush/Preset/` when masking is enabled determine resource roles. FX considers embedded images and manifest entries in the corresponding folder. Depending on the file, checksums, paths or unique filenames identify resources. Ambiguous matches remain unresolved. Missing or damaged KPP entries in the manifest retain a name derived from the path. FX does not transfer pressure curves or blending behavior to its stroke preview. [Conversion to Krita](krita-export.en.md) is covered separately.
 
+## Import memory limits
+
+FX counts resident image data including previews. If an image would exceed 512 MiB, the preset remains available with a warning. A separate 512 MiB limit applies to the total data read from decompressed bundle entries. Each subsequent read of the same entry counts again.
+
+The synthetic stress test in `tests/Test-ImportLimits.ps1 -Stress` checks two bundles. When 132 presets share a 1024 × 1024 tip, 127 tips and all the single-pixel previews fit. Each of the remaining five tips gets a memory warning. With 1023 × 1025 pixels plus one preview pixel per preset, exactly 128 presets fit in 512 MiB. The 129th preset remains visible without images. A damaged PNG still produces a resource error.
+
 ## Repeating the test
 
 Place the ten files from the linked directories at the specified commit directly in `dist/krita`. The repository does not include these originals.

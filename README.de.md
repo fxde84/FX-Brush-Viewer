@@ -197,6 +197,7 @@ Für eine Ebenendatei wähle in **Eigenes Pack** unter **Pack-Format** den Eintr
 - **ABR-Import.** Liest eingebettete Rasterspitzen aus ABR 1 und 2 sowie ABR 6, 7, 9 und 10 mit den Unterversionen 1 und 2. Unterstützt werden rohe und PackBits-komprimierte Masken mit 1, 8 oder 16 Bit. Für den Bildexport werden 16-Bit-Masken in 8-Bit-Deckkraft umgerechnet. Gemeinsam genutzte Masken erscheinen einmal in der Galerie. ABR 1 und 2 sowie Dateien ohne lesbare Vorgaben öffnen sich weiterhin in der Spitzengalerie. Bei übersprungenen Einträgen zeigt die App Importhinweise.
 - **GBR und GIH.** GBR 1 und 2 unterstützen Masken und RGBA-Spitzen. GBR 3 aus CinePaint wird mit Formatkennung 18 in 8-Bit-Deckkraft umgerechnet. GIH-Spitzen werden in der gespeicherten Reihenfolge angezeigt. Beim Einzelexport aus einer GIH bleibt die Position im Dateinamen erkennbar, etwa `002 - Blatt.webp`. Die App schreibt GBR 2 mit bis zu 255 UTF-8-Bytes für den Pinselnamen. Fehlt der Spitzenabstand, verwendet sie 25 Prozent. [GBR-Spezifikation](https://developer.gimp.org/core/standards/gbr/) · [GIH-Spezifikation](https://developer.gimp.org/core/standards/gih/)
 - **Auflösung.** Es gelten bis zu 16.384 Pixel pro Kante und 64 MiPixel pro Spitze. Für GBR und GIH sind es höchstens 10.000 Pixel pro Kante. Beim Vergrößern werden Zwischenpixel aus den vorhandenen Daten berechnet. Für dauerhaft geladene Bilddaten gilt beim Import eine Grenze von 512 MiB. ABR-Masken lädt FX bei Bedarf nach.
+- **Große Krita- und Procreate-Dateien.** Wenn ein weiteres Bild die Grenze von 512 MiB überschreiten würde, zeigt FX einen Hinweis an. Bereits geladene Bilder bleiben erhalten. Auch Vorschauen belegen Speicher. Bei Krita zählt eine mehrfach verwendete Spitze für jede Vorgabe einzeln. Für die entpackten Daten eines Krita-Bundles gilt eine eigene Grenze von 512 MiB.
 - **Dateinamen.** Bereits belegte Dateinamen erhalten beim Stapelexport einen nummerierten Zusatz. ZIP-Packs nummerieren die Einträge in der Reihenfolge des Packs.
 
 </details>
@@ -218,6 +219,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Krita.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImportLimits.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-KritaExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-AbrExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1

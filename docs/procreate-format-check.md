@@ -24,6 +24,10 @@ The viewer opened all three files. The eight shapes and three grains exported to
 
 PhotoCraft 0.24.4 opened an OpenRaster export of all eleven resources as eleven named pixel layers on a 2048 × 2048 canvas. We used the PhotoCraft CLI to move the top layer five pixels right and seven pixels down, then saved and reopened the document. The layer names and order were preserved, and all ten other layers kept their original positions.
 
+## Windows memory limit
+
+`tests/Test-ImportLimits.ps1 -Stress` creates a set of 129 embedded 1024 × 1024 shapes without previews. The first 128 shapes occupy exactly 512 MiB. FX keeps them and displays a memory warning for the last shape. The default test also checks the combined limit across open files and a damaged PNG.
+
 ## Native set export acceptance
 
 The Windows test builds **FX Atelier** from three sources and reopens it in FX. The brush order is **Graphite ink** (a dual brush from Cat’s Basics), **Canvas** (built-in shape and grain), **Monopixel** (embedded shape). The test checks the set name, brush names, order, previews and resources. All 24 copied files match their originals by SHA-256, including the settings and resources for both tips and the supplied reset data.

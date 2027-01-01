@@ -43,6 +43,12 @@ On import, the German interface used the filenames Smear and Sample. FX displays
 
 ## Reproducing the check
 
+The test checks the `StdCall` calling convention for all twelve functions used from `winsqlite3.dll`. The declarations were verified against `winsqlite3.h` and the x86 import library from Windows SDK 10.0.26100.0. The test ran in both 32-bit and 64-bit processes on 64-bit Windows. Testing on a 32-bit Windows installation is pending.
+
+```powershell
+& "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
+```
+
 The default `tests/Test-Sut.ps1` run uses five synthetic compressed SQLite files. Regenerating them with `tests/make-sut-fixtures.py` requires Python 3.11+ with SQLite serialization. The Windows tests themselves do not require Python. They also cover out-of-order materials, reset settings, missing references, a truncated layer, a damaged database and a preset without a tip.
 
 For the optional comparison, store the [original collection](https://shooting-stars.org/csp/_all_CSP.zip) locally as `dist/examples.zip` under the publisher's [terms of use](https://shooting-stars.org/terms). After building, run the following command.

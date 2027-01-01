@@ -43,6 +43,12 @@ In der deutschen Oberfläche verwendete Clip Studio Paint beim Import die Datein
 
 ## Nachweis wiederholen
 
+Für die zwölf verwendeten Funktionen aus `winsqlite3.dll` prüft der Test die Aufrufkonvention `StdCall`. Die Deklarationen wurden mit `winsqlite3.h` und der x86-Importbibliothek des Windows-SDK 10.0.26100.0 abgeglichen. Der Test lief unter 64-Bit-Windows in einem 32- und einem 64-Bit-Prozess. Eine Prüfung auf einem 32-Bit-Windows steht aus.
+
+```powershell
+& "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
+```
+
 Der normale Lauf von `tests/Test-Sut.ps1` nutzt fünf künstliche, komprimierte SQLite-Dateien. Der Generator `tests/make-sut-fixtures.py` benötigt zum Neuerstellen Python ab 3.11 mit SQLite-Serialisierung. Die Windows-Tests selbst benötigen kein Python. Sie prüfen auch falsche Materialreihenfolge, zurückgesetzte Einstellungen, fehlende Verweise, eine abgeschnittene Ebene, eine beschädigte Datenbank und einen Pinsel ohne Spitze.
 
 Für den optionalen Vergleich die [Originalsammlung](https://shooting-stars.org/csp/_all_CSP.zip) unter Beachtung der [Nutzungsbedingungen](https://shooting-stars.org/terms) lokal als `dist/examples.zip` bereithalten. Nach dem Build ausführen.

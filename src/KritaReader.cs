@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Windows.Media;
 using System.Xml;
 
 namespace BrushViewer
@@ -99,7 +98,7 @@ namespace BrushViewer
         private static System.Windows.Media.Imaging.BitmapSource Thumbnail(byte[] data)
         {
             using (var png = new MemoryStream(data))
-                return BrushImages.Render(BrushPng.ReadTip(png, "", 32 * MiB), 280, Colors.Black);
+                return BrushPng.ReadPreview(png, 280);
         }
 
         // Catalog selection needs one thumbnail, even for bundles containing hundreds of tips.
@@ -119,12 +118,13 @@ namespace BrushViewer
         {
             using (var file = File.OpenRead(path))
             {
-                if (file.Length == 0 || file.Length > BrushPack.MaxBytes) throw KritaPreset.Invalid();
+                if (file.Length == 0) throw KritaPreset.Invalid();
+                if (file.Length > BrushPack.MaxBytes) throw new ImportLimitException("KritaEntryLimit");
                 library.Hash = BrushFiles.Fingerprint(file);
                 file.Position = 0;
                 if (String.Equals(Path.GetExtension(path), ".kpp", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (file.Length > MaxPreset) throw KritaPreset.Invalid();
+                    if (file.Length > MaxPreset) throw new ImportLimitException("KritaEntryLimit");
                     using (var input = new BinaryReader(file))
                         AddPreset(path, null, input.ReadBytes((int)file.Length));
                 }
@@ -135,13 +135,13 @@ namespace BrushViewer
                         bundle = new KritaBundle(file, zip);
                         foreach (string member in bundle.Presets)
                         {
-                            CheckCapacity();
+                            CheckCount();
                             try { AddPreset(path, member, bundle.Read(member, MaxPreset)); }
                             catch (Exception ex)
                             {
                                 if (!DataError(ex)) throw;
                                 var missing = Card(path, member);
-                                missing.Problem = "KritaMissing";
+                                missing.Problem = ProblemKey(ex, "KritaMissing");
                                 library.Presets.Add(missing);
                                 library.Warnings.Add(member + " · " + AppText.Get(missing.Problem));
                             }
@@ -152,15 +152,21 @@ namespace BrushViewer
             return library;
         }
 
-        private void CheckCapacity()
+        private void CheckCount()
         {
-            if (library.Brushes.Count + library.Presets.Count >= BrushPack.MaxTips || remaining <= 0)
-                throw new IOException(AppText.Get("LibraryCapacity"));
+            if (library.Brushes.Count + library.Presets.Count >= BrushPack.MaxTips)
+                throw new IOException(AppText.Get("LibraryCount"));
+        }
+
+        private static string ProblemKey(Exception ex, string fallback)
+        {
+            var limit = ex as ImportLimitException;
+            return limit == null ? fallback : limit.Key;
         }
 
         private static bool DataError(Exception ex)
         {
-            return ex is InvalidDataException || ex is EndOfStreamException || ex is XmlException ||
+            return ex is ImportLimitException || ex is InvalidDataException || ex is EndOfStreamException || ex is XmlException ||
                 ex is FormatException || ex is ArgumentException || ex is NotSupportedException ||
                 ex is System.Runtime.InteropServices.COMException;
         }
@@ -193,17 +199,19 @@ namespace BrushViewer
             }
             try
             {
-                brush.Preview = Thumbnail(data);
-                long bytes = brush.Preview.PixelWidth * brush.Preview.PixelHeight * 4L;
+                var preview = Thumbnail(data);
+                long bytes = preview.PixelWidth * preview.PixelHeight * 4L;
+                if (bytes > remaining) throw new ImportLimitException("ImageMemoryLimit");
+                brush.Preview = preview;
                 remaining -= bytes;
                 library.PreviewBytes += bytes;
             }
             catch (Exception ex)
             {
                 if (!DataError(ex)) throw;
-                library.Warnings.Add(brush.Name + " · " + AppText.Get("SutNoPreview"));
+                library.Warnings.Add(brush.Name + " · " + AppText.Get("KritaPreview") + " · " +
+                    AppText.Get(ProblemKey(ex, "SutNoPreview")));
             }
-            CheckCapacity();
             library.Presets.Add(brush);
             bool pixel = brush.Engine == "paintbrush";
             brush.Size = KritaDynamics.Read(fields, "Size", pixel);
@@ -288,7 +296,7 @@ namespace BrushViewer
                 catch (Exception ex)
                 {
                     if (!DataError(ex)) throw;
-                    tip.Problem = "KritaUnreadable";
+                    tip.Problem = ProblemKey(ex, "KritaUnreadable");
                 }
                 if (!tip.Embedded) brush.Resources.Add(tip);
             }
@@ -303,7 +311,7 @@ namespace BrushViewer
             catch (Exception ex)
             {
                 if (!DataError(ex)) throw;
-                texture.Problem = "KritaUnreadable";
+                texture.Problem = ProblemKey(ex, "KritaUnreadable");
             }
             if (!texture.Embedded) brush.Resources.Add(texture);
         }
@@ -368,7 +376,7 @@ namespace BrushViewer
             for (int i = 0; i < frames.Count; i++)
             {
                 var frame = frames[i];
-                CheckCapacity();
+                CheckCount();
                 var item = reference;
                 if (reference.Embedded)
                     item = new KritaResource { Mask = reference.Mask, Texture = reference.Texture, File = reference.File, Index = i + 1 };
@@ -407,8 +415,9 @@ namespace BrushViewer
                         break;
                     case ".gih":
                         if (reference.Texture) throw KritaPreset.Invalid();
-                        var pipe = GimpBrushes.ReadPipe(input, name, budget);
-                        if (pipe.Warnings.Count != 0) reference.Problem = "KritaPipe";
+                        bool limited;
+                        var pipe = GimpBrushes.ReadPipe(input, name, budget, out limited);
+                        if (pipe.Warnings.Count != 0) reference.Problem = limited ? "ImageMemoryLimit" : "KritaPipe";
                         return pipe.Brushes;
                     case ".pat":
                         if (!reference.Texture) throw KritaPreset.Invalid();
@@ -439,8 +448,9 @@ namespace BrushViewer
             long count = (long)width * height;
             if (header < 24 || KritaPreset.Number(data, 4) != 1 || KritaPreset.Number(data, 20) != 0x47504154 ||
                 width <= 0 || height <= 0 || width > BrushScaling.MaxEdge || height > BrushScaling.MaxEdge ||
-                count > BrushScaling.MaxPixels || count * 4 > budget || channels < 1 || channels > 4 ||
+                count > BrushScaling.MaxPixels || channels < 1 || channels > 4 ||
                 header + count * channels != data.Length) throw KritaPreset.Invalid();
+            if (count * 4 > budget) throw new ImportLimitException("ImageMemoryLimit");
             var bgra = new byte[count * 4];
             for (int i = 0, pos = header; i < bgra.Length; i += 4, pos += channels)
             {

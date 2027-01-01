@@ -66,7 +66,8 @@ namespace BrushViewer
             var group = entries[path];
             if (group.Count() != 1) throw KritaPreset.Invalid();
             var entry = group.First();
-            if (entry.Length > limit || entry.Length > remaining) throw KritaPreset.Invalid();
+            if (entry.Length > limit) throw new ImportLimitException("KritaEntryLimit");
+            if (entry.Length > remaining) throw new ImportLimitException("KritaBundleLimit");
             remaining -= entry.Length;
             byte[] data = new byte[(int)entry.Length];
             using (var input = entry.Open())
