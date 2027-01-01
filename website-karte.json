@@ -63,8 +63,8 @@
       "en": "Export selected brush tips at your preferred size as PNG or WebP images or as GIMP brushes."
     },
     {
-      "de": "Sammle Spitzen aus verschiedenen Dateien in deinem eigenen Pinselset und erkenne pixelgleiche Einträge.",
-      "en": "Collect brush tips from different files into your own brush set and identify entries that match pixel for pixel."
+      "de": "Sammle Spitzen aus verschiedenen Dateien in deinem eigenen Pinselset und erkenne pixelgleiche Einträge. Vor dem Beenden fragt FX, ob du Änderungen am Pack speichern möchtest.",
+      "en": "Collect brush tips from different files into your own brush set and identify entries that match pixel for pixel. When you quit, FX asks whether to save changes to your pack."
     },
     {
       "de": "Exportiere dein Set als ZIP, Pinseldatei oder OpenRaster-Bild mit einzelnen Ebenen.",

@@ -39,6 +39,7 @@ function Test-NativeView([string] $setFile, [string] $singleFile) {
     [IO.File]::WriteAllText((Join-Path $directory 'language.txt'), 'de')
     $constructor = [BrushViewer.Workbench].GetConstructor([Reflection.BindingFlags]'NonPublic,Instance', $null, [type[]]@([string]), $null)
     $bench = $constructor.Invoke(@((Join-Path $directory 'appearance.txt').PSObject.BaseObject))
+    [BrushViewer.Workbench].GetField('confirmPackClose','Instance,NonPublic').SetValue($bench,[Func[bool]]{ $true })
     $window = $bench.Window
     try {
         $window.Show()
@@ -100,9 +101,56 @@ function Test-NativeView([string] $setFile, [string] $singleFile) {
         } finally { $archive.Dispose() }
         Click-Button $window.FindName('ProcreateViewButton')
         Assert-Test ($hostControl.IsVisible -and $order.Items[0] -eq $reference) 'returning to native view preserves order'
+        Test-LockedPreparation $bench $dispatcher $directory
         Click-Button $view.FindName('Clear')
         Assert-Test ($window.FindName('DropZone').IsVisible -and $cards.Items.Count -eq 0 -and $order.Items.Count -eq 0) 'clearing releases native selection'
     } finally { $window.Close(); [Threading.SynchronizationContext]::SetSynchronizationContext($previous) }
+}
+
+function Test-LockedPreparation($bench, $dispatcher, $directory) {
+    $flags = [Reflection.BindingFlags]'Instance,NonPublic'
+    $native = [BrushViewer.Workbench].GetField('presetView',$flags).GetValue($bench)
+    $export = $native.GetType().GetMethod('ExportSet',$flags)
+    $target = Join-Path $directory 'Locked.brushset'
+    $previous = $env:TMP
+    try {
+        $env:TMP = $directory
+        foreach ($accept in $true,$false) {
+            $state = @{ stream = $null }
+            $choose = [Func[string,string]]{
+                $temporary = [IO.Directory]::GetFiles($directory,'.brush-*.tmp')
+                $state.stream = [IO.File]::OpenRead($temporary[0])
+                if ($accept) { return $target }
+            }
+            try {
+                $task = $export.Invoke($native,@($choose))
+                $clock = [Diagnostics.Stopwatch]::StartNew()
+                while (!$task.IsCompleted -and $clock.Elapsed.TotalSeconds -lt 20) {
+                    $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
+                    Start-Sleep -Milliseconds 10
+                }
+                Assert-Test $task.IsCompleted 'locked export completes'
+                $null = $task.GetAwaiter().GetResult()
+                $status = $bench.Window.FindName('StatusText').Text
+                Assert-Test ($state.stream -and $status -match 'Tempor.re Datei' -and
+                    $bench.Window.FindName('PackButton').IsEnabled -and
+                    $bench.Window.FindName('PackLabel').Text -eq 'Eigenes Pack (2)') "locked temporary file reports cleanup and preserves pack ($status)"
+                if ($accept) {
+                    Assert-Test ($status.Contains($target) -and [BrushViewer.BrushFiles]::Read($target).Presets.Count -eq 2) 'locked cleanup preserves successful set'
+                    $saved = (Get-FileHash $target).Hash
+                } else {
+                    Assert-Test ($status.Contains('abgebrochen') -and (Get-FileHash $target).Hash -eq $saved) 'cancel leaves previous set intact'
+                }
+            } finally {
+                if ($state.stream) {
+                    $path = $state.stream.Name
+                    $state.stream.Dispose()
+                    [IO.File]::Delete($path)
+                }
+            }
+        }
+    } finally { $env:TMP = $previous }
+    Write-Output 'OK: locked Procreate temporary files after success and cancellation.'
 }
 
 function Prepare-Set($brushes, [string] $title) {

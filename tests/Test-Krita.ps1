@@ -128,6 +128,7 @@ try {
     [IO.File]::WriteAllText((Join-Path $directory 'language.txt'), 'de')
     $constructor = [BrushViewer.Workbench].GetConstructor($flags,$null,[type[]]@([string]),$null)
     $bench = $constructor.Invoke(@((Join-Path $directory 'appearance.txt').PSObject.BaseObject))
+    [BrushViewer.Workbench].GetField('confirmPackClose','Instance,NonPublic').SetValue($bench,[Func[bool]]{ $true })
     $window = $bench.Window
     $window.Show()
     $view = $window.FindName('ProcreateHost').Content
