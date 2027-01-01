@@ -31,8 +31,8 @@
       "en": "Save a Photoshop preset as a Krita preset (.kpp) or several presets as a bundle (.bundle). FX supports raster tips and computed round and elliptical tips."
     },
     {
-      "de": "Exportiere geeignete Rasterspitzen aus Krita als benannte ABR-6.2-Vorgaben. Der Export ist experimentell. Import und Zeichnen in Photoshop sind ungeprüft.",
-      "en": "Export supported Krita raster tips as named ABR 6.2 presets. This export is experimental. Import and painting in Photoshop are unverified."
+      "de": "Exportiere geeignete Rasterspitzen sowie runde und elliptische Standardspitzen des Krita-Pixelpinsels als benannte ABR-6.2-Vorgaben. Der Export ist experimentell. Import und Zeichnen in Photoshop sind ungeprüft.",
+      "en": "Export supported raster tips and standard round and elliptical pixel brush tips from Krita as named ABR 6.2 presets. This export is experimental. Import and painting in Photoshop are unverified."
     },
     {
       "de": "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
@@ -138,8 +138,8 @@
         "en": "What does the experimental ABR export from Krita preserve?"
       },
       "antwort": {
-        "de": "FX speichert Namen, unterstützte 8-Bit-Hauptmasken und feste Abstände im unterstützten Bereich. Größe und Winkel sind angenähert. Stiftdruck, Streuung, Texturen und Maskenpinsel entfallen. Ein direkter Vergleich in Photoshop steht aus.",
-        "en": "FX saves names, supported 8-bit main masks and fixed spacing within the supported range. Size and angle are approximate. Pressure, scattering, textures and masking brushes are omitted. Direct comparison in Photoshop is pending."
+        "de": "FX speichert Namen, unterstützte 8-Bit-Hauptmasken und feste Abstände im unterstützten Bereich. Ab v0.16.0 kannst du auch runde und elliptische Standardspitzen des Pixelpinsels speichern. Die Vorschau simuliert diese Formen. Härte und Winkel sind angenähert, bei Rasterspitzen auch die Größe. Stiftdruck, Streuung, Texturen und Maskenpinsel entfallen. Ein direkter Vergleich in Photoshop steht aus.",
+        "en": "FX saves names, supported 8-bit main masks and fixed spacing within the supported range. From v0.16.0, you can also save standard round and elliptical pixel brush tips. The preview simulates these shapes. Hardness and angle are approximate, as is size for raster tips. Pressure, scattering, textures and masking brushes are omitted. Direct comparison in Photoshop is pending."
       }
     },
     {
@@ -246,6 +246,14 @@
       "alt": {
         "de": "Experimenteller ABR-Export aus Krita mit vier Rasterspitzen, Vorschau und Hinweisen zu ausgelassenen Einstellungen.",
         "en": "Experimental ABR export from Krita with four raster tips, a preview and details of omitted settings."
+      }
+    },
+    {
+      "datei": "docs/screenshots/abr-form-de.png",
+      "datei_en": "docs/screenshots/abr-form-en.png",
+      "alt": {
+        "de": "Experimenteller ABR-Export einer elliptischen Krita-Spitze mit simulierter Vorschau und angenäherter Härte.",
+        "en": "Experimental ABR export of an elliptical Krita tip with a simulated preview and approximate hardness."
       }
     },
     {

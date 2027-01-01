@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**31 December 2026** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.15.0 notes](v0.15.0.md#english)
+**1 January 2027** · [Latest download](https://github.com/fxde84/FX-Brush-Viewer/releases/latest) · [v0.16.0 notes](v0.16.0.md#english)
 
 **Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. For **3.3a and 3.3a.1**, raster tips and computed shapes were tested locally in Krita on Windows. The numbers identify development steps. Releases are planned separately.
 
@@ -48,7 +48,7 @@ Steps 3.1 and 3.2 share the same acceptance criteria.
 
 **3.3** adds native output formats. Before saving, FX shows which values such as spacing, pressure and grain each conversion preserves, approximates, omits or fails to recognize. The display distinguishes source values, fallbacks and simulated previews. The test report records whether import and drawing in the target application succeeded or are still pending.
 
-**3.3b.2 · Computed tips** is implemented as an experimental feature in the development build and tested locally. Support for 24 additional round and elliptical Krita pixel brushes brings coverage to 68 of 261 presets. All 217 basic presets were read on the return trip. Hardness is approximate. Photoshop import and painting remain unverified.
+**3.3b.2 · Computed tips** is available as an experimental feature from v0.16.0 and has passed local tests. Support for 24 additional round and elliptical Krita pixel brushes brings coverage to 68 of 261 presets. All 217 basic presets were read on the return trip. Hardness is approximate. Photoshop import and painting remain unverified.
 
 ## Ideas for later selection tools
 

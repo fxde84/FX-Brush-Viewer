@@ -4,9 +4,9 @@
 
 **Experimental from v0.15.0.** FX and an independent reader opened the generated files. Import, restart and painting tests in Photoshop and direct comparison with original brush impressions are pending.
 
-## Computed tips in the development build
+## Computed tips from v0.16.0
 
-Raster export is available from v0.15.0. The development build also supports standard round and elliptical tips from Krita’s Pixel Brush Engine. **Convert to Photoshop…** lets you select both kinds together. For computed tips, FX shows a **simulation**. In the example, an axis ratio of 0.5 becomes 50% roundness. A fade of 0.4 maps to approximately 40% hardness.
+Raster export is available from v0.15.0. From v0.16.0, FX also supports standard round and elliptical tips from Krita’s Pixel Brush Engine. **Convert to Photoshop…** lets you select both kinds together. For computed tips, FX shows a **simulation**. In the example, an axis ratio of 0.5 becomes 50% roundness. A fade of 0.4 maps to approximately 40% hardness.
 
 ![Simulated elliptical tip with 50% roundness and approximate hardness](screenshots/abr-form-en.png)
 
